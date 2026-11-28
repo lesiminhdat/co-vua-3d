@@ -83,6 +83,9 @@ rep('</body>', '<script src="vendor/engine-fallback.js"></script>\n</body>');
 // Web app (PWA): icon, manifest, service worker, nút/hướng dẫn cài lên màn hình chính.
 for (const f of fs.readdirSync(path.join(root, 'assets', 'pwa'))) fs.copyFileSync(path.join(root, 'assets', 'pwa', f), path.join(www, f));
 fs.copyFileSync(path.join(root, 'scripts', 'pwa-install.js'), path.join(vendor, 'pwa-install.js'));
+// Đa ngôn ngữ: chép i18n/ (100 ngôn ngữ) vào bản web
+fs.rmSync(path.join(www, 'i18n'), { recursive: true, force: true });
+fs.cpSync(path.resolve(root, '..', 'i18n'), path.join(www, 'i18n'), { recursive: true });
 fs.writeFileSync(path.join(www, 'manifest.webmanifest'), JSON.stringify({
   name: 'Cờ Vua 3D', short_name: 'Cờ Vua 3D', description: 'Cờ Vua 3D - Stockfridge AI & Đánh Giá Nước Đi',
   lang: 'vi', start_url: './', scope: './', display: 'standalone', orientation: 'any',
@@ -115,7 +118,8 @@ for (const f of files) hash.update(f).update(fs.readFileSync(path.join(www, f)))
 const cacheName = 'covua3d-' + hash.digest('hex').slice(0, 12);
 fs.writeFileSync(path.join(www, 'sw.js'), `// Tự sinh bởi scripts/prepare.mjs
 const CACHE = ${JSON.stringify(cacheName)};
-const FILES = ${JSON.stringify(['./', ...files], null, 1)};
+// Chỉ lưu sẵn tiếng Việt / tiếng Anh; ngôn ngữ khác được lưu khi người dùng chọn (xem fetch bên dưới)
+const FILES = ${JSON.stringify(['./', ...files.filter(f => !f.startsWith('i18n/') || ['i18n/vi.js', 'i18n/en.js', 'i18n/languages.js'].includes(f))], null, 1)};
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
@@ -125,7 +129,11 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).catch(() =>
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
+    // Lưu lại file cùng trang (vd. ngôn ngữ vừa chọn) để lần sau chơi offline được
+    if (res.ok && new URL(e.request.url).origin === location.origin) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
+    return res;
+  }).catch(() =>
     e.request.mode === 'navigate' ? caches.match('./') : Response.error())));
 });
 `);

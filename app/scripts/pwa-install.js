@@ -30,6 +30,8 @@
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isIOSSafari = isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|Zalo|FBAN|FBAV|Instagram|Line\//i.test(ua);
   var dismissedKey = 'pwa-banner-dismissed';
+  // Chữ theo ngôn ngữ đang chọn trong game (hàm t() của trang), dự phòng tiếng Việt
+  var T = function (key, vi, vars) { try { if (typeof window.t === 'function') return window.t(key, vars); } catch (e) {} return vi; };
   try { if (sessionStorage.getItem(dismissedKey)) return; } catch (e) {}
 
   var deferredPrompt = null;
@@ -53,7 +55,7 @@
       btn.onclick = onAction; bar.appendChild(btn);
     }
     var close = el('button', 'flex:none;background:transparent;color:#9ca3af;border:0;font-size:22px;line-height:1;padding:4px 6px;cursor:pointer', '&times;');
-    close.setAttribute('aria-label', 'Đóng');
+    close.setAttribute('aria-label', T('pwa.close', 'Đóng'));
     close.onclick = function () { bar.remove(); try { sessionStorage.setItem(dismissedKey, '1'); } catch (e) {} };
     bar.appendChild(close);
     document.body.appendChild(bar);
@@ -63,7 +65,7 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    showBanner('<b>Cài Cờ Vua 3D</b><br><span style="color:#d1d5db">Chơi như app, không cần mạng</span>', 'Cài đặt', function () {
+    showBanner('<b>' + T('pwa.install', 'Cài Cờ Vua 3D') + '</b><br><span style="color:#d1d5db">' + T('pwa.installSub', 'Chơi như app, không cần mạng') + '</span>', T('pwa.installBtn', 'Cài đặt'), function () {
       deferredPrompt.prompt();
       deferredPrompt.userChoice.finally(function () { deferredPrompt = null; var b = document.getElementById('pwa-banner'); if (b) b.remove(); });
     });
@@ -75,14 +77,14 @@
     if (!isIOS) return;
     var shareIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
     if (isIOSSafari) {
-      showBanner('<b>Cài Cờ Vua 3D lên iPhone</b><br>Bấm ' + shareIcon + ' <b>Chia sẻ</b> ở thanh dưới &rarr; chọn <b>Thêm vào MH chính</b>');
+      showBanner('<b>' + T('pwa.iosTitle', 'Cài Cờ Vua 3D lên iPhone') + '</b><br>' + T('pwa.iosSafari', 'Bấm {share} <b>Chia sẻ</b> ở thanh dưới → chọn <b>Thêm vào MH chính</b>', { share: shareIcon }).replace('{share}', shareIcon));
     } else {
-      showBanner('<b>Cài Cờ Vua 3D lên iPhone</b><br>Mở trang này bằng <b>Safari</b> rồi bấm ' + shareIcon + ' <b>Chia sẻ</b> &rarr; <b>Thêm vào MH chính</b>',
-        'Copy link', function () {
+      showBanner('<b>' + T('pwa.iosTitle', 'Cài Cờ Vua 3D lên iPhone') + '</b><br>' + T('pwa.iosOther', 'Mở trang này bằng <b>Safari</b> rồi bấm {share} <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>', { share: shareIcon }).replace('{share}', shareIcon),
+        T('pwa.copyLink', 'Copy link'), function () {
           var url = location.href.split('#')[0];
           (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
-            function () { alert('Đã copy link. Mở Safari và dán link vào.'); },
-            function () { prompt('Copy link này và mở bằng Safari:', url); });
+            function () { alert(T('pwa.copied', 'Đã copy link. Mở Safari và dán link vào.')); },
+            function () { prompt(T('pwa.copyPrompt', 'Copy link này và mở bằng Safari:'), url); });
         });
     }
   });

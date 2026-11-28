@@ -9,6 +9,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" crossorigin="anonymous"></script>
     <!-- MQTT (chơi online) -->
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
+    <script src="i18n/languages.js"></script>
+    <script src="i18n/vi.js"></script>
+    <script src="i18n/en.js"></script>
     <!-- Font Awesome & Google Fonts -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -415,6 +419,22 @@
             backdrop-filter: blur(5px);
         }
 
+        /* Chữ dài (nhiều ngôn ngữ) không được tràn khỏi nút: cho xuống dòng, căn giữa */
+        #mode-ai, #mode-pvp, #mode-online, #side-w, #side-b, #side-random {
+            min-width: 0; text-align: center; line-height: 1.2; flex-wrap: wrap; overflow-wrap: anywhere;
+        }
+        #mode-ai > span, #mode-pvp > span, #mode-online > span { min-width: 0; }
+
+        /* ===== Ngôn ngữ viết phải-sang-trái (Ả Rập, Do Thái, Ba Tư...): giao diện đảo chiều,
+           nhưng bàn cờ, thanh đánh giá và các nút tua ◀ ▶ vẫn giữ chiều trái-sang-phải ===== */
+        [dir="rtl"] #board-col > div:nth-child(2),
+        [dir="rtl"] .board-container,
+        [dir="rtl"] .chess-grid,
+        [dir="rtl"] #review-bar .grid,
+        [dir="rtl"] #focus-bar .grid,
+        [dir="rtl"] #online-room-code,
+        [dir="rtl"] #online-code-input { direction: ltr; }
+
         /* ===== Chế độ toàn màn hình: chỉ còn bàn cờ, luôn vừa khít màn hình (dọc & ngang) ===== */
         #focus-bar { display: none; }
         body.focus-mode {
@@ -472,9 +492,9 @@
             </div>
             <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
-                    Cờ Vua 3D <span class="text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Stockfridge Edition</span>
+                    <span data-i18n="app.title">Cờ Vua 3D</span> <span class="text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Stockfridge Edition</span>
                 </h1>
-                <p class="text-xs text-neutral-400">Bàn cờ Gỗ Cổ Điển • Quân cờ 3D • Chấm điểm nước đi chuẩn xác</p>
+                <p class="text-xs text-neutral-400" data-i18n="app.tagline">Bàn cờ Gỗ Cổ Điển • Quân cờ 3D • Chấm điểm nước đi chuẩn xác</p>
             </div>
         </div>
 
@@ -483,14 +503,17 @@
                 <i class="fa-solid fa-download"></i>
                 <span class="hidden sm:inline">Tải file HTML</span>
             </button>
-            <button id="btn-sound" onclick="toggleSound()" class="p-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700" title="Bật/Tắt âm thanh">
+            <button onclick="openLanguagePicker()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5 max-w-[150px]" title="Ngôn ngữ" data-i18n-title="hdr.language">
+                <i class="fa-solid fa-language text-base"></i><span id="lang-current" class="hidden sm:inline truncate">Tiếng Việt</span>
+            </button>
+            <button id="btn-sound" onclick="toggleSound()" class="p-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700" title="Bật/Tắt âm thanh" data-i18n-title="hdr.sound">
                 <i id="sound-icon" class="fa-solid fa-volume-high"></i>
             </button>
-            <button onclick="flipBoard()" class="p-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700" title="Xoay bàn cờ">
+            <button onclick="flipBoard()" class="p-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700" title="Xoay bàn cờ" data-i18n-title="hdr.flip">
                 <i class="fa-solid fa-retweet"></i>
             </button>
-            <button onclick="toggleFocusMode()" class="px-3 py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg transition shadow text-xs font-extrabold flex items-center gap-1.5" title="Toàn màn hình">
-                <i class="fa-solid fa-expand"></i><span class="hidden sm:inline">Toàn màn hình</span>
+            <button onclick="toggleFocusMode()" class="px-3 py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg transition shadow text-xs font-extrabold flex items-center gap-1.5" title="Toàn màn hình" data-i18n-title="hdr.fullscreen">
+                <i class="fa-solid fa-expand"></i><span class="hidden sm:inline" data-i18n="hdr.fullscreen">Toàn màn hình</span>
             </button>
         </div>
     </header>
@@ -510,7 +533,7 @@
                             <span id="top-name" class="font-bold text-sm text-white">Stockfridge (Level 3)</span>
                             <span id="top-elo" class="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/60">Elo 1200</span>
                             <span id="ai-thinking" class="hidden text-xs bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full animate-pulse">
-                                <i class="fa-solid fa-microchip mr-1"></i>Đang làm lạnh...
+                                <i class="fa-solid fa-microchip mr-1"></i><span data-i18n="ai.thinkingChip">Đang làm lạnh...</span>
                             </span>
                         </div>
                         <div id="top-captured" class="flex items-center gap-0.5 h-5 text-xs text-neutral-400 mt-0.5"></div>
@@ -522,7 +545,7 @@
             <!-- Khu vực Bàn cờ 3D & Thanh Evaluation -->
             <div class="w-full max-w-[596px] flex items-stretch gap-2.5 my-0.5">
                 <!-- Thanh Evaluation Bar -->
-                <div class="eval-bar-container shrink-0" title="Thanh đánh giá ưu thế thế trận">
+                <div class="eval-bar-container shrink-0" title="Thanh đánh giá ưu thế thế trận" data-i18n-title="eval.barTitle">
                     <span id="eval-top-label" class="eval-score-text top-0 text-neutral-300">0.0</span>
                     <div id="eval-bar-fill" class="eval-bar-white" style="height: 50%;"></div>
                     <span id="eval-bottom-label" class="eval-score-text bottom-0 text-neutral-900">0.0</span>
@@ -952,7 +975,7 @@
                         <!-- Modal Phong Cấp Tốt -->
                         <div id="promotion-modal" class="hidden absolute inset-0 modal-backdrop z-40 flex items-center justify-center">
                             <div class="bg-[#1e1e1e] p-5 rounded-2xl border border-neutral-700 shadow-2xl text-center">
-                                <p class="text-white font-bold mb-3 text-sm">Chọn quân phong cấp</p>
+                                <p class="text-white font-bold mb-3 text-sm" data-i18n="promo.title">Chọn quân phong cấp</p>
                                 <div id="promotion-choices" class="flex gap-3"></div>
                             </div>
                         </div>
@@ -966,10 +989,10 @@
                                 <h2 id="gameover-title" class="text-xl font-extrabold text-white mb-1">Chiếu Hết!</h2>
                                 <p id="gameover-desc" class="text-sm text-neutral-400 mb-5">Quân Trắng giành chiến thắng</p>
                                 <button onclick="startReview(1)" class="w-full mb-2 py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 font-extrabold rounded-lg transition shadow-lg flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-clock-rotate-left"></i> Xem lại ván đấu
+                                    <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="over.review">Xem lại ván đấu</span>
                                 </button>
                                 <button onclick="resetGame()" class="w-full py-2.5 bg-white hover:bg-neutral-200 text-neutral-900 font-extrabold rounded-lg transition shadow-lg">
-                                    Chơi ván mới
+                                    <span data-i18n="over.newGame">Chơi ván mới</span>
                                 </button>
                             </div>
                         </div>
@@ -995,15 +1018,15 @@
             <!-- Thanh xem lại ván đấu -->
             <div id="review-bar" class="hidden w-full max-w-[596px] mt-2 bg-[#1e1e1e] border border-amber-500/40 rounded-xl px-3 py-2.5 shadow-md">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                    <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left"></i> Xem lại ván đấu</span>
-                    <span id="review-label" class="text-xs font-semibold text-neutral-300 truncate">Thế cờ ban đầu</span>
+                    <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="over.review">Xem lại ván đấu</span></span>
+                    <span id="review-label" class="text-xs font-semibold text-neutral-300 truncate" data-i18n="review.start">Thế cờ ban đầu</span>
                 </div>
                 <div class="grid grid-cols-5 gap-1.5">
-                    <button onclick="reviewGoto(0)" title="Về đầu ván" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-backward-fast"></i></button>
-                    <button onclick="reviewGoto(reviewPly - 1)" title="Lùi 1 nước (phím ←)" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button onclick="reviewGoto(reviewPly + 1)" title="Tiến 1 nước (phím →)" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-chevron-right"></i></button>
-                    <button onclick="reviewGoto(Infinity)" title="Tới nước cuối" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-forward-fast"></i></button>
-                    <button onclick="exitReview()" title="Thoát xem lại" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 font-extrabold rounded-lg text-xs">Thoát</button>
+                    <button onclick="reviewGoto(0)" title="Về đầu ván" data-i18n-title="review.first" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-backward-fast"></i></button>
+                    <button onclick="reviewGoto(reviewPly - 1)" title="Lùi 1 nước (phím ←)" data-i18n-title="review.prev" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button onclick="reviewGoto(reviewPly + 1)" title="Tiến 1 nước (phím →)" data-i18n-title="review.next" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-chevron-right"></i></button>
+                    <button onclick="reviewGoto(Infinity)" title="Tới nước cuối" data-i18n-title="review.last" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-forward-fast"></i></button>
+                    <button onclick="exitReview()" title="Thoát xem lại" data-i18n-title="review.exitTitle" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 font-extrabold rounded-lg text-xs" data-i18n="review.exit">Thoát</button>
                 </div>
             </div>
 
@@ -1011,11 +1034,11 @@
             <div id="focus-bar" class="w-full max-w-[596px] mt-2">
                 <div id="focus-status" class="text-center text-xs font-bold text-neutral-300 mb-1.5">Lượt Trắng đi</div>
                 <div class="grid grid-cols-5 gap-1.5">
-                    <button onclick="undoMove()" id="focus-undo" title="Đi lại" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] disabled:opacity-40 text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-rotate-left"></i></button>
-                    <button onclick="flipBoard()" title="Xoay bàn" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-arrows-up-down"></i></button>
-                    <button onclick="startReview()" title="Xem lại ván" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-amber-400 rounded-lg text-sm"><i class="fa-solid fa-clock-rotate-left"></i></button>
-                    <button onclick="resetGame()" title="Ván mới" class="py-2.5 bg-white hover:bg-neutral-200 text-neutral-900 rounded-lg text-sm font-extrabold"><i class="fa-solid fa-plus"></i></button>
-                    <button onclick="toggleFocusMode(false)" title="Thoát toàn màn hình" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg text-sm"><i class="fa-solid fa-compress"></i></button>
+                    <button onclick="undoMove()" id="focus-undo" title="Đi lại" data-i18n-title="focus.undo" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] disabled:opacity-40 text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-rotate-left"></i></button>
+                    <button onclick="flipBoard()" title="Xoay bàn" data-i18n-title="focus.flip" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-arrows-up-down"></i></button>
+                    <button onclick="startReview()" title="Xem lại ván" data-i18n-title="focus.review" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-amber-400 rounded-lg text-sm"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                    <button onclick="resetGame()" title="Ván mới" data-i18n-title="focus.newGame" class="py-2.5 bg-white hover:bg-neutral-200 text-neutral-900 rounded-lg text-sm font-extrabold"><i class="fa-solid fa-plus"></i></button>
+                    <button onclick="toggleFocusMode(false)" title="Thoát toàn màn hình" data-i18n-title="focus.exit" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg text-sm"><i class="fa-solid fa-compress"></i></button>
                 </div>
             </div>
         </div>
@@ -1026,19 +1049,19 @@
             <!-- Cài đặt chế độ & Cấp độ Stockfridge -->
             <div class="p-4 border-b border-neutral-800 space-y-3">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">Chế độ thi đấu</span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-neutral-400" data-i18n="mode.title">Chế độ thi đấu</span>
                     <span id="turn-indicator" class="text-xs font-extrabold px-3 py-1 rounded-md bg-white text-neutral-900 shadow">Lượt Trắng đi</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
                     <button id="mode-ai" onclick="setGameMode('ai')" class="py-2 px-3 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-white text-neutral-900 transition shadow">
-                        <i class="fa-solid fa-snowflake"></i> Đấu máy
+                        <i class="fa-solid fa-snowflake"></i> <span data-i18n="mode.ai">Đấu máy</span>
                     </button>
                     <button id="mode-pvp" onclick="setGameMode('pvp')" class="py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 bg-[#2a2a2a] text-neutral-300 hover:bg-[#353535] transition">
-                        <i class="fa-solid fa-user-group"></i> 2 người
+                        <i class="fa-solid fa-user-group"></i> <span data-i18n="mode.pvp">2 người</span>
                     </button>
                     <button id="mode-online" onclick="setGameMode('online')" class="py-2 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 bg-[#2a2a2a] text-neutral-300 hover:bg-[#353535] transition">
-                        <i class="fa-solid fa-globe"></i> Online
+                        <i class="fa-solid fa-globe"></i> <span data-i18n="mode.online">Online</span>
                     </button>
                 </div>
 
@@ -1046,28 +1069,28 @@
                 <div id="online-settings" class="hidden pt-1 space-y-2">
                     <div id="online-lobby" class="space-y-2">
                         <button onclick="onlineCreateRoom()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold rounded-lg text-sm flex items-center justify-center gap-2 transition">
-                            <i class="fa-solid fa-plus"></i> Tạo phòng mới
+                            <i class="fa-solid fa-plus"></i> <span data-i18n="online.create">Tạo phòng mới</span>
                         </button>
                         <div class="flex gap-2">
-                            <input id="online-code-input" maxlength="6" placeholder="Nhập mã phòng" autocomplete="off" autocapitalize="characters"
+                            <input id="online-code-input" maxlength="6" placeholder="Nhập mã phòng" data-i18n-placeholder="online.codePlaceholder" autocomplete="off" autocapitalize="characters"
                                 class="flex-1 min-w-0 bg-[#141414] border border-neutral-700 rounded-lg px-3 py-2 text-sm font-mono uppercase tracking-widest text-white placeholder:normal-case placeholder:tracking-normal placeholder:font-sans focus:outline-none focus:border-emerald-500"
                                 onkeydown="if(event.key==='Enter') onlineJoinFromInput()">
-                            <button onclick="onlineJoinFromInput()" class="px-4 py-2 bg-[#2a2a2a] hover:bg-[#383838] text-white font-bold rounded-lg text-sm">Vào</button>
+                            <button onclick="onlineJoinFromInput()" class="px-4 py-2 bg-[#2a2a2a] hover:bg-[#383838] text-white font-bold rounded-lg text-sm" data-i18n="online.join">Vào</button>
                         </div>
                     </div>
                     <div id="online-room" class="hidden space-y-2">
                         <div class="flex items-center justify-between bg-[#141414] border border-neutral-800 rounded-lg px-3 py-2">
                             <div>
-                                <div class="text-[11px] text-neutral-500">Mã phòng</div>
+                                <div class="text-[11px] text-neutral-500" data-i18n="online.roomCode">Mã phòng</div>
                                 <div id="online-room-code" class="font-mono font-extrabold text-lg tracking-widest text-white">------</div>
                             </div>
                             <div class="flex gap-1.5">
-                                <button onclick="onlineShareLink()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5"><i class="fa-solid fa-share-nodes"></i> Mời bạn</button>
-                                <button onclick="onlineLeaveRoom()" class="px-3 py-2 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-200 font-bold rounded-lg text-xs">Rời</button>
+                                <button onclick="onlineShareLink()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-xs flex items-center gap-1.5"><i class="fa-solid fa-share-nodes"></i> <span data-i18n="online.invite">Mời bạn</span></button>
+                                <button onclick="onlineLeaveRoom()" class="px-3 py-2 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-200 font-bold rounded-lg text-xs" data-i18n="online.leave">Rời</button>
                             </div>
                         </div>
                         <div id="online-status" class="text-xs text-neutral-300 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Đang kết nối...
+                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> <span data-i18n="online.connecting">Đang kết nối...</span>
                         </div>
                     </div>
                     <div id="online-error" class="hidden text-xs text-red-400"></div>
@@ -1076,7 +1099,7 @@
                 <!-- Chọn Level 1 -> 5 cho Stockfridge -->
                 <div id="ai-settings" class="pt-1">
                     <div class="flex items-center justify-between text-xs text-neutral-400 mb-1.5">
-                        <span>Cấp độ Stockfridge:</span>
+                        <span data-i18n="ai.levelTitle">Cấp độ Stockfridge:</span>
                         <span id="difficulty-label" class="text-cyan-400 font-bold">Level 3 • Elo 1200</span>
                     </div>
                     <div class="grid grid-cols-5 gap-1 bg-[#141414] p-1 rounded-lg border border-neutral-800">
@@ -1088,13 +1111,13 @@
                     </div>
                     <!-- Chọn bên: Trắng / Đen / Ngẫu nhiên -->
                     <div class="flex items-center justify-between text-xs text-neutral-400 mt-3 mb-1.5">
-                        <span>Bạn cầm quân:</span>
+                        <span data-i18n="ai.side">Bạn cầm quân:</span>
                         <span id="side-result" class="text-cyan-400 font-bold">Bạn cầm Trắng (đi trước)</span>
                     </div>
                     <div class="grid grid-cols-3 gap-1 bg-[#141414] p-1 rounded-lg border border-neutral-800">
-                        <button onclick="setSide('w')" id="side-w"><span class="w-3 h-3 rounded-full bg-white border border-neutral-400"></span> Trắng</button>
-                        <button onclick="setSide('b')" id="side-b"><span class="w-3 h-3 rounded-full bg-neutral-900 border border-neutral-500"></span> Đen</button>
-                        <button onclick="setSide('random')" id="side-random"><i class="fa-solid fa-shuffle"></i> Ngẫu nhiên</button>
+                        <button onclick="setSide('w')" id="side-w"><span class="w-3 h-3 rounded-full bg-white border border-neutral-400"></span> <span data-i18n="color.white">Trắng</span></button>
+                        <button onclick="setSide('b')" id="side-b"><span class="w-3 h-3 rounded-full bg-neutral-900 border border-neutral-500"></span> <span data-i18n="color.black">Đen</span></button>
+                        <button onclick="setSide('random')" id="side-random"><i class="fa-solid fa-shuffle"></i> <span data-i18n="ai.random">Ngẫu nhiên</span></button>
                     </div>
                 </div>
             </div>
@@ -1116,31 +1139,147 @@
             <!-- Lịch sử nước đi kèm nhãn đánh giá -->
             <div class="flex-1 flex flex-col overflow-hidden mt-2">
                 <div class="px-4 py-2 bg-[#161616] border-y border-neutral-800 flex justify-between text-xs font-bold text-neutral-400">
-                    <span>Lịch sử &amp; Đánh giá nước đi</span>
+                    <span data-i18n="hist.title">Lịch sử &amp; Đánh giá nước đi</span>
                     <span class="flex items-center gap-2">
-                        <button id="btn-review" onclick="startReview(1)" class="hidden text-amber-400 hover:text-amber-300 font-bold"><i class="fa-solid fa-clock-rotate-left"></i> Xem lại</button>
+                        <button id="btn-review" onclick="startReview(1)" class="hidden text-amber-400 hover:text-amber-300 font-bold"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="review.btn">Xem lại</span></button>
                         <span id="move-count">0 nước</span>
                     </span>
                 </div>
-                <div id="move-history" class="flex-1 overflow-y-auto p-2 space-y-1 text-xs"><div class="text-center text-neutral-500 py-8 italic">Chưa có nước đi nào. Hãy chọn quân để bắt đầu!</div></div>
+                <div id="move-history" class="flex-1 overflow-y-auto p-2 space-y-1 text-xs"></div>
             </div>
 
             <!-- Các nút điều khiển -->
             <div class="p-3.5 bg-[#161616] border-t border-neutral-800 rounded-b-xl grid grid-cols-3 gap-2">
                 <button onclick="undoMove()" id="btn-undo" class="py-2.5 px-3 bg-[#2a2a2a] hover:bg-[#383838] disabled:opacity-40 disabled:pointer-events-none text-neutral-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition" disabled="">
-                    <i class="fa-solid fa-rotate-left"></i> Đi lại
+                    <i class="fa-solid fa-rotate-left"></i> <span data-i18n="ctrl.undo">Đi lại</span>
                 </button>
                 <button onclick="flipBoard()" class="py-2.5 px-3 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                    <i class="fa-solid fa-arrows-up-down"></i> Xoay bàn
+                    <i class="fa-solid fa-arrows-up-down"></i> <span data-i18n="ctrl.flip">Xoay bàn</span>
                 </button>
                 <button onclick="resetGame()" class="py-2.5 px-3 bg-white hover:bg-neutral-200 text-neutral-900 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow">
-                    <i class="fa-solid fa-plus"></i> Ván mới
+                    <i class="fa-solid fa-plus"></i> <span data-i18n="ctrl.newGame">Ván mới</span>
                 </button>
             </div>
         </div>
     </main>
 
+    <!-- Hộp chọn ngôn ngữ -->
+    <div id="lang-modal" class="hidden fixed inset-0 z-[100000] modal-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) closeLanguagePicker()">
+        <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-sm flex flex-col max-h-[80vh]">
+            <div class="p-3 border-b border-neutral-800 flex items-center gap-2">
+                <i class="fa-solid fa-language text-amber-400 text-lg"></i>
+                <input id="lang-search" oninput="renderLanguageList(this.value)" autocomplete="off" placeholder="Tìm ngôn ngữ..." data-i18n-placeholder="lang.search"
+                    class="flex-1 min-w-0 bg-[#141414] border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                <button onclick="closeLanguagePicker()" class="w-9 h-9 rounded-lg hover:bg-white/10 text-neutral-300 text-xl leading-none" data-i18n-title="pwa.close" title="Đóng">&times;</button>
+            </div>
+            <div id="lang-list" class="overflow-y-auto p-2 space-y-0.5"></div>
+        </div>
+    </div>
+
     <script>
+        /**
+         * ĐA NGÔN NGỮ (100 ngôn ngữ)
+         * - Chữ trong HTML: data-i18n (chữ), data-i18n-html (có thẻ HTML), data-i18n-title, data-i18n-placeholder
+         * - Chữ trong JS: t('khóa', { biến })
+         * - File dịch: i18n/<mã>.js, nạp khi chọn (thiếu khóa thì dùng tiếng Anh)
+         */
+        const I18N = window.I18N || (window.I18N = {});
+        const LANGS = window.I18N_LANGUAGES || [['vi', 'Tiếng Việt', 'Vietnamese'], ['en', 'English', 'English']];
+        let currentLang = 'vi';
+
+        function t(key, vars) {
+            let s = (I18N[currentLang] && I18N[currentLang][key]) ?? (I18N.en && I18N.en[key]) ?? (I18N.vi && I18N.vi[key]) ?? key;
+            if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+            return s;
+        }
+
+        // Chọn ngôn ngữ mặc định: lựa chọn đã lưu -> ngôn ngữ của máy -> tiếng Anh
+        function detectLanguage() {
+            const codes = LANGS.map(l => l[0]);
+            try { const saved = localStorage.getItem('covua3d-lang'); if (saved && codes.includes(saved)) return saved; } catch (e) {}
+            const alias = { 'zh-hk': 'zh-TW', 'zh-mo': 'zh-TW', 'zh-hant': 'zh-TW', zh: 'zh-CN', nb: 'no', nn: 'no', tl: 'fil', iw: 'he', ji: 'yi', in: 'id' };
+            for (const raw of (navigator.languages || [navigator.language || 'en'])) {
+                const l = String(raw).toLowerCase();
+                const exact = codes.find(c => c.toLowerCase() === l);
+                if (exact) return exact;
+                if (alias[l]) return alias[l];
+                const base = l.split('-')[0];
+                if (alias[base]) return alias[base];
+                const b = codes.find(c => c.toLowerCase() === base);
+                if (b) return b;
+            }
+            return 'en';
+        }
+
+        // Nạp file dịch bằng thẻ <script> (chạy được cả trong tiện ích Chrome, nơi fetch bị chặn)
+        function loadLanguageFile(code) {
+            if (I18N[code]) return Promise.resolve();
+            return new Promise((resolve) => {
+                const s = document.createElement('script');
+                s.src = `i18n/${code}.js`;
+                s.onload = () => resolve();
+                s.onerror = () => { console.warn('Không tải được ngôn ngữ', code); resolve(); };
+                document.head.appendChild(s);
+            });
+        }
+
+        function applyI18n(root = document) {
+            root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+            root.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+            root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+            root.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+            document.title = t('app.docTitle');
+            const info = LANGS.find(l => l[0] === currentLang);
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = info && info[3] ? 'rtl' : 'ltr';
+            const cur = document.getElementById('lang-current');
+            if (cur && info) cur.textContent = info[1];
+        }
+
+        async function setLanguage(code, save = true) {
+            await loadLanguageFile(code);
+            currentLang = I18N[code] ? code : 'en';
+            if (save) { try { localStorage.setItem('covua3d-lang', currentLang); } catch (e) {} }
+            applyI18n();
+            // Vẽ lại phần chữ sinh bằng JS
+            if (typeof updatePlayerLabels === 'function' && document.readyState !== 'loading' && window.__gameReady) {
+                setDifficulty(aiLevel);
+                updateSideButtons();
+                updateSideLabel();
+                updatePlayerLabels();
+                if (reviewGame) reviewGoto(reviewPly); else updateUI();
+                refreshEvalCard();
+                if (gameMode === 'online') onlineUpdatePanel();
+            }
+            closeLanguagePicker();
+        }
+
+        // Hộp chọn ngôn ngữ (có ô tìm kiếm)
+        function openLanguagePicker() {
+            const modal = document.getElementById('lang-modal');
+            modal.classList.remove('hidden');
+            const input = document.getElementById('lang-search');
+            input.value = '';
+            renderLanguageList('');
+            setTimeout(() => input.focus(), 50);
+        }
+        function closeLanguagePicker() {
+            const modal = document.getElementById('lang-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+        function renderLanguageList(q) {
+            const list = document.getElementById('lang-list');
+            const query = q.trim().toLowerCase();
+            const items = LANGS.filter(l => !query || l[1].toLowerCase().includes(query) || l[2].toLowerCase().includes(query) || l[0].toLowerCase().includes(query));
+            list.innerHTML = items.length ? items.map(l => `
+                <button onclick="setLanguage('${l[0]}')" dir="${l[3] ? 'rtl' : 'ltr'}"
+                    class="w-full text-start px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 ${l[0] === currentLang ? 'bg-amber-500 text-neutral-900 font-bold' : 'hover:bg-white/10 text-neutral-100'}">
+                    <span class="truncate">${l[1]}</span>
+                    <span class="text-[11px] ${l[0] === currentLang ? 'text-neutral-800' : 'text-neutral-500'} flex-none" dir="ltr">${l[2]}</span>
+                </button>`).join('')
+                : `<div class="text-center text-neutral-500 py-6 text-sm">${t('lang.none')}</div>`;
+        }
+
         /**
          * BỘ SVG QUÂN CỜ 3D NỔI KHỐI VỚI GRADIENT & BÓNG SÂU
          */
@@ -1200,6 +1339,8 @@
         /**
          * TRẠNG THÁI TRÒ CHƠI
          */
+        const rLabel = ev => (ev && ev.key && ev.key !== 'ai' ? t(`rating.${ev.key}.label`) : (ev && ev.label) || '');
+        const rDesc = ev => (ev && ev.key && ev.key !== 'ai' ? t(`rating.${ev.key}.desc`) : (ev && ev.desc) || '');
         const game = new Chess();
         let selectedSquare = null;
         let legalMoves = [];
@@ -1756,7 +1897,7 @@
             const badge = document.createElement('div');
             badge.className = `eval-badge-on-board ${ratingObj.bgClass}`;
             badge.textContent = ratingObj.symbol;
-            badge.title = `${ratingObj.label}: ${ratingObj.desc}`;
+            badge.title = `${rLabel(ratingObj)}: ${rDesc(ratingObj)}`;
             wrapper.appendChild(badge);
         }
 
@@ -1769,11 +1910,11 @@
             badge.className = `w-7 h-7 rounded-full text-white font-extrabold text-xs flex items-center justify-center shadow ${evalObj.bgClass}`;
             badge.textContent = evalObj.symbol;
 
-            title.innerHTML = `<span class="${evalObj.textClass}">${moveSan} là nước đi ${evalObj.label}!</span>`;
+            title.innerHTML = `<span class="${evalObj.textClass}">${t('eval.moveIs', { san: moveSan, label: rLabel(evalObj) })}</span>`;
             const showBestHint = evalObj.bestMoveSan && evalObj.bestMoveSan !== moveSan && ['good', 'mistake', 'blunder'].includes(evalObj.key);
             desc.textContent = showBestHint
-                ? `${evalObj.desc} (Gợi ý tốt nhất: ${evalObj.bestMoveSan})`
-                : evalObj.desc;
+                ? `${rDesc(evalObj)} ${t('eval.bestHint', { san: evalObj.bestMoveSan })}`
+                : rDesc(evalObj);
 
             const scoreFormatted = (evalObj.evalAfterWhite / 100).toFixed(2);
             diff.textContent = evalObj.evalAfterWhite >= 0 ? `+${scoreFormatted}` : scoreFormatted;
@@ -1912,7 +2053,7 @@
                             const badge = document.createElement('div');
                             badge.className = `eval-badge-on-board ${lastMove.rating.bgClass}`;
                             badge.textContent = lastMove.rating.symbol;
-                            badge.title = `${lastMove.rating.label}: ${lastMove.rating.desc}`;
+                            badge.title = `${rLabel(lastMove.rating)}: ${rDesc(lastMove.rating)}`;
                             wrapper.appendChild(badge);
                         }
 
@@ -1978,7 +2119,7 @@
             const turnBadge = document.getElementById('turn-indicator');
             const isWhiteTurn = game.turn() === 'w';
             
-            turnBadge.textContent = isWhiteTurn ? 'Lượt Trắng đi' : 'Lượt Đen đi';
+            turnBadge.textContent = isWhiteTurn ? t('turn.white') : t('turn.black');
             turnBadge.className = isWhiteTurn 
                 ? 'text-xs font-extrabold px-3 py-1 rounded-md bg-white text-neutral-900 shadow' 
                 : 'text-xs font-extrabold px-3 py-1 rounded-md bg-neutral-800 text-white border border-neutral-600 shadow';
@@ -1989,12 +2130,12 @@
             if (focusUndo) focusUndo.disabled = document.getElementById('btn-undo').disabled;
             const focusStatus = document.getElementById('focus-status');
             if (focusStatus) {
-                let t = isWhiteTurn ? 'Lượt Trắng đi' : 'Lượt Đen đi';
-                if (gameMode === 'ai') t = game.turn() === playerSide ? 'Tới lượt bạn' : 'Stockfridge đang nghĩ...';
-                if (gameMode === 'online' && online.room) t = !online.myColor ? 'Đang xem trận' : (game.turn() === online.myColor ? 'Tới lượt bạn' : 'Đợi đối thủ đi...');
-                if (game.in_check() && !game.game_over()) t += ' • Chiếu!';
-                if (game.game_over()) t = 'Ván đã kết thúc';
-                focusStatus.textContent = t;
+                let s = isWhiteTurn ? t('turn.white') : t('turn.black');
+                if (gameMode === 'ai') s = game.turn() === playerSide ? t('turn.yours') : t('turn.aiThinking');
+                if (gameMode === 'online' && online.room) s = !online.myColor ? t('turn.spectating') : (game.turn() === online.myColor ? t('turn.yours') : t('turn.waitOpp'));
+                if (game.in_check() && !game.game_over()) s += ' • ' + t('turn.check');
+                if (game.game_over()) s = t('turn.over');
+                focusStatus.textContent = s;
             }
             if (gameMode === 'online') onlineUpdatePanel();
 
@@ -2006,19 +2147,18 @@
 
                 if (game.in_checkmate()) {
                     const winnerColor = game.turn() === 'w' ? 'b' : 'w';
-                    const winner = winnerColor === 'b' ? 'Quân Đen' : 'Quân Trắng';
-                    title.textContent = 'Chiếu Hết!';
+                                        title.textContent = t('over.checkmate');
                     if (gameMode === 'online' && online.myColor) {
-                        desc.textContent = online.myColor === winnerColor ? 'Bạn đã chiến thắng! 🎉' : 'Đối thủ đã chiến thắng.';
+                        desc.textContent = online.myColor === winnerColor ? t('over.youWonOnline') : t('over.oppWon');
                     } else if (gameMode === 'ai') {
-                        desc.textContent = winnerColor === playerSide ? 'Bạn đã đánh bại Stockfridge! 🎉' : `Stockfridge (${winnerColor === 'w' ? 'Trắng' : 'Đen'}) giành chiến thắng!`;
+                        desc.textContent = winnerColor === playerSide ? t('over.youBeatAi') : t('over.aiWon', { color: colorName(winnerColor) });
                     } else {
-                        desc.textContent = `${winner} giành chiến thắng tuyệt đối!`;
+                        desc.textContent = winnerColor === 'w' ? t('over.whiteWins') : t('over.blackWins');
                     }
                     icon.innerHTML = '<i class="fa-solid fa-trophy text-yellow-400"></i>';
                 } else {
-                    title.textContent = 'Hòa Cờ!';
-                    desc.textContent = game.in_stalemate() ? 'Hết nước đi hợp lệ (Pat).' : 'Ván đấu kết thúc với tỉ số hòa.';
+                    title.textContent = t('over.draw');
+                    desc.textContent = game.in_stalemate() ? t('over.stalemate') : t('over.drawDesc');
                     icon.innerHTML = '<i class="fa-solid fa-handshake text-cyan-400"></i>';
                 }
                 modal.classList.remove('hidden');
@@ -2028,12 +2168,12 @@
         function updateHistory() {
             const history = game.history();
             const container = document.getElementById('move-history');
-            document.getElementById('move-count').textContent = `${history.length} nước`;
+            document.getElementById('move-count').textContent = t('hist.count', { n: history.length });
             const reviewBtn = document.getElementById('btn-review');
             if (reviewBtn) reviewBtn.classList.toggle('hidden', history.length === 0 || !!reviewGame);
 
             if (history.length === 0) {
-                container.innerHTML = '<div class="text-center text-neutral-500 py-8 italic">Chưa có nước đi nào. Hãy chọn quân để bắt đầu!</div>';
+                container.innerHTML = `<div class="text-center text-neutral-500 py-8 italic">${t('hist.empty')}</div>`;
                 return;
             }
 
@@ -2046,16 +2186,16 @@
                 const bEval = moveEvaluations[i + 1];
 
                 const wTag = wEval && wEval.key !== 'ai' 
-                    ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold text-white ${wEval.bgClass}">${wEval.symbol} ${wEval.label}</span>` 
+                    ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold text-white ${wEval.bgClass}">${wEval.symbol} ${rLabel(wEval)}</span>` 
                     : '';
                 const bTag = bEval && bEval.key !== 'ai' 
-                    ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold text-white ${bEval.bgClass}">${bEval.symbol} ${bEval.label}</span>` 
+                    ? `<span class="ml-1 px-1.5 py-0.2 rounded text-[10px] font-bold text-white ${bEval.bgClass}">${bEval.symbol} ${rLabel(bEval)}</span>` 
                     : '';
 
                 const isLastRow = reviewGame ? (reviewPly === i + 1 || reviewPly === i + 2) : i + 2 >= history.length;
                 // Bấm vào một nước bất kỳ để xem lại thế cờ ở nước đó
                 const moveSpan = (san, ply) => san
-                    ? `<span onclick="startReview(${ply})" title="Xem lại thế cờ sau nước này" class="cursor-pointer rounded px-1 -mx-1 hover:bg-white/10 ${reviewGame && reviewPly === ply ? 'bg-amber-500 text-neutral-900 font-bold' : ''}">${san}</span>`
+                    ? `<span onclick="startReview(${ply})" title="${t('review.moveTitle')}" class="cursor-pointer rounded px-1 -mx-1 hover:bg-white/10 ${reviewGame && reviewPly === ply ? 'bg-amber-500 text-neutral-900 font-bold' : ''}">${san}</span>`
                     : '';
 
                 html += `
@@ -2137,7 +2277,7 @@
         function setDifficulty(level) {
             aiLevel = level;
             const cfg = STOCKFRIDGE_LEVELS[level];
-            document.getElementById('difficulty-label').textContent = `${cfg.name} • Elo ${cfg.elo}`;
+            document.getElementById('difficulty-label').textContent = `${t('ai.levelName', { n: level })} • Elo ${cfg.elo}`;
 
             [1, 2, 3, 4, 5].forEach(d => {
                 const btn = document.getElementById(`diff-${d}`);
@@ -2162,16 +2302,16 @@
 
             if (gameMode === 'online') {
                 const me = online.myColor;
-                const meLabel = me ? `Bạn (${me === 'w' ? 'Trắng' : 'Đen'})` : (online.room && online.gotState ? 'Người xem' : 'Bạn');
+                const meLabel = me ? t('player.you', { color: colorName(me) }) : (online.room && online.gotState ? t('player.spectator') : t('player.youPlain'));
                 const oppColor = me === 'b' ? 'w' : 'b';
                 const oppLabel = online.room
-                    ? (online.players[oppColor] ? `Đối thủ (${oppColor === 'w' ? 'Trắng' : 'Đen'})` : 'Đang chờ đối thủ...')
-                    : 'Đối thủ online';
+                    ? (online.players[oppColor] ? t('player.opponent', { color: colorName(oppColor) }) : t('player.waitingOpp'))
+                    : t('player.onlineOpp');
                 const chip = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60';
                 const bottomIsMe = boardOrientation === (me || 'w');
                 topName.textContent = bottomIsMe ? oppLabel : meLabel;
                 bottomName.textContent = bottomIsMe ? meLabel : oppLabel;
-                topElo.textContent = bottomElo.textContent = 'Online';
+                topElo.textContent = bottomElo.textContent = t('player.onlineTag');
                 topElo.className = bottomElo.className = chip;
                 topAvatar.innerHTML = bottomIsMe ? '<i class="fa-solid fa-globe"></i>' : '<i class="fa-solid fa-user"></i>';
                 bottomAvatar.innerHTML = bottomIsMe ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-globe"></i>';
@@ -2179,19 +2319,18 @@
             }
 
             // Mỗi thanh (trên/dưới) hiển thị người cầm màu quân ở phía đó của bàn cờ
-            const colorName = c => (c === 'w' ? 'Trắng' : 'Đen');
             const fill = (color, nameEl, eloEl, avatarEl) => {
                 const isAi = gameMode === 'ai' && color === aiColor();
                 if (isAi) {
-                    nameEl.textContent = `Stockfridge (${cfg.name})`;
+                    nameEl.textContent = `Stockfridge (${t('ai.levelName', { n: aiLevel })})`;
                     eloEl.textContent = `Elo ${cfg.elo}`;
                     eloEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/60';
                     avatarEl.innerHTML = '<i class="fa-solid fa-snowflake"></i>';
                 } else {
                     nameEl.textContent = gameMode === 'ai'
-                        ? `Bạn (${colorName(color)})`
-                        : (color === 'w' ? 'Người chơi 1 (Trắng)' : 'Người chơi 2 (Đen)');
-                    eloEl.textContent = 'Người chơi';
+                        ? t('player.you', { color: colorName(color) })
+                        : (color === 'w' ? t('player.p1') : t('player.p2'));
+                    eloEl.textContent = t('player.tag');
                     eloEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700';
                     avatarEl.innerHTML = '<i class="fa-solid fa-user"></i>';
                 }
@@ -2200,6 +2339,28 @@
             const topColor = bottomColor === 'w' ? 'b' : 'w';
             fill(topColor, topName, topElo, topAvatar);
             fill(bottomColor, bottomName, bottomElo, bottomAvatar);
+        }
+
+        function colorName(c) { return c === 'w' ? t('color.white') : t('color.black'); }
+
+        function updateSideLabel() {
+            const el = document.getElementById('side-result');
+            if (el) el.textContent = playerSide === 'w' ? t('ai.sideWhite') : t('ai.sideBlack');
+        }
+
+        // Viết lại thẻ "nhận xét nước vừa đi" theo ngôn ngữ hiện tại
+        function refreshEvalCard() {
+            if (reviewGame) return;
+            const hist = game.history({ verbose: true });
+            // Nước gần nhất có đánh giá (bỏ qua nước của máy)
+            for (let i = hist.length - 1; i >= 0; i--) {
+                const ev = moveEvaluations[i];
+                if (ev && ev.key && ev.key !== 'ai') { updateLatestEvalCard(ev, hist[i].san); return; }
+            }
+            {
+                document.getElementById('eval-card-title').textContent = t('eval.ready');
+                document.getElementById('eval-card-desc').textContent = t('eval.readyDesc');
+            }
         }
 
         // Chọn bên khi đấu máy: 'w' / 'b' / 'random'
@@ -2262,7 +2423,7 @@
             // Online: "Ván mới" gửi cho cả hai bên (đổi màu quân cho công bằng)
             if (gameMode === 'online' && !localOnly && online.room) {
                 if (!online.myColor) return;
-                if (game.history().length > 0 && !game.game_over() && !confirm('Bắt đầu ván mới? Ván đang chơi sẽ kết thúc.')) return;
+                if (game.history().length > 0 && !game.game_over() && !confirm(t('online.confirmNew'))) return;
                 onlineNewGame();
                 return;
             }
@@ -2285,16 +2446,15 @@
             const badge = document.getElementById('eval-card-badge');
             badge.className = 'w-7 h-7 rounded-full bg-neutral-700 text-white font-extrabold text-xs flex items-center justify-center shadow';
             badge.innerHTML = '<i class="fa-solid fa-chess"></i>';
-            document.getElementById('eval-card-title').textContent = 'Sẵn sàng phân tích';
-            document.getElementById('eval-card-desc').textContent = 'Đi một nước để nhận đánh giá từ Stockfridge';
+            document.getElementById('eval-card-title').textContent = t('eval.ready');
+            document.getElementById('eval-card-desc').textContent = t('eval.readyDesc');
             document.getElementById('eval-card-diff').textContent = '0.0';
 
             // Đấu máy: chọn bên cho ván mới (ngẫu nhiên nếu chọn "Ngẫu nhiên"), bên mình luôn ở dưới
             if (gameMode === 'ai') {
                 playerSide = sideChoice === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : sideChoice;
                 boardOrientation = playerSide;
-                const sideLabel = document.getElementById('side-result');
-                if (sideLabel) sideLabel.textContent = `Bạn cầm ${playerSide === 'w' ? 'Trắng (đi trước)' : 'Đen (máy đi trước)'}`;
+                updateSideLabel();
             }
 
             updatePlayerLabels();
@@ -2376,7 +2536,7 @@
             const label = document.getElementById('review-label');
             if (reviewPly === 0) {
                 lastMove = null;
-                label.textContent = `Thế cờ ban đầu • 0/${hist.length}`;
+                label.textContent = t('review.startCount', { total: hist.length });
                 updateEvalBar(0);
             } else {
                 const m = hist[reviewPly - 1];
@@ -2384,7 +2544,7 @@
                 const rating = ev && ev.key !== 'ai' ? ev : null;
                 lastMove = { from: m.from, to: m.to, rating };
                 const moveNo = Math.ceil(reviewPly / 2) + (m.color === 'w' ? '.' : '...');
-                label.textContent = `${moveNo} ${m.san} (${m.color === 'w' ? 'Trắng' : 'Đen'}) • ${reviewPly}/${hist.length}`;
+                label.textContent = t('review.moveLabel', { no: moveNo, san: m.san, color: colorName(m.color), ply: reviewPly, total: hist.length });
                 if (rating) {
                     updateLatestEvalCard(rating, m.san);
                     if (typeof rating.evalAfterWhite === 'number') updateEvalBar(rating.evalAfterWhite);
@@ -2392,8 +2552,8 @@
                     const badge = document.getElementById('eval-card-badge');
                     badge.className = 'w-7 h-7 rounded-full bg-cyan-600 text-white font-extrabold text-xs flex items-center justify-center shadow';
                     badge.textContent = ev && ev.key === 'ai' ? '❄' : '•';
-                    document.getElementById('eval-card-title').textContent = `${m.san}${ev && ev.key === 'ai' ? ' — nước đi của Stockfridge' : ''}`;
-                    document.getElementById('eval-card-desc').textContent = ev && ev.key === 'ai' ? 'Máy không tự chấm điểm nước của chính nó' : 'Chưa có đánh giá cho nước này';
+                    document.getElementById('eval-card-title').textContent = ev && ev.key === 'ai' ? t('review.aiMoveTitle', { san: m.san }) : m.san;
+                    document.getElementById('eval-card-desc').textContent = ev && ev.key === 'ai' ? t('review.aiNoEval') : t('review.noEval');
                     document.getElementById('eval-card-diff').textContent = '';
                 }
             }
@@ -2501,11 +2661,11 @@
         }
 
         function onlineConnect(onReady) {
-            if (typeof mqtt === 'undefined') { onlineShowError('Không tải được thư viện kết nối. Kiểm tra mạng rồi thử lại.'); return; }
+            if (typeof mqtt === 'undefined') { onlineShowError(t('online.errLib')); return; }
             let idx = 0;
             const tryBroker = () => {
                 if (idx >= ONLINE_BROKERS.length) {
-                    onlineShowError('Không kết nối được máy chủ online. Kiểm tra mạng rồi thử lại.');
+                    onlineShowError(t('online.errServer'));
                     onlineUpdatePanel();
                     return;
                 }
@@ -2570,7 +2730,7 @@
 
         function onlineJoinFromInput() {
             const code = document.getElementById('online-code-input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-            if (code.length !== 6) { onlineShowError('Mã phòng gồm 6 ký tự.'); return; }
+            if (code.length !== 6) { onlineShowError(t('online.errCode')); return; }
             onlineJoinRoom(code);
         }
 
@@ -2587,7 +2747,7 @@
                 clearTimeout(online.joinTimer);
                 online.joinTimer = setTimeout(() => {
                     if (!online.gotState && online.room === code) {
-                        onlineShowError(`Không tìm thấy phòng ${code}. Kiểm tra lại mã, hoặc tạo phòng mới.`);
+                        onlineShowError(t('online.errNotFound', { code }));
                         onlineLeaveRoom(true);
                     }
                 }, 6000);
@@ -2719,14 +2879,14 @@
         function onlineShareLink() {
             if (!online.room) return;
             const url = onlineShareUrl();
-            const text = `Vào chơi cờ vua với mình! Mã phòng: ${online.room}`;
+            const text = t('online.shareText', { code: online.room });
             if (navigator.share) {
-                navigator.share({ title: 'Cờ Vua 3D', text, url }).catch(() => {});
+                navigator.share({ title: t('app.title'), text, url }).catch(() => {});
                 return;
             }
-            const done = () => onlineFlash('Đã copy link mời — gửi cho bạn qua Zalo / Messenger');
-            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => prompt('Copy link này gửi cho bạn:', url));
-            else prompt('Copy link này gửi cho bạn:', url);
+            const done = () => onlineFlash(t('online.copied'));
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => prompt(t('online.copyPrompt'), url));
+            else prompt(t('online.copyPrompt'), url);
         }
 
         function onlineFlash(text) {
@@ -2749,25 +2909,27 @@
             const opp = online.myColor === 'w' ? online.players.b : online.players.w;
             const oppHere = opp && Date.now() - online.opponentSeen < 25000;
             let html;
-            if (!online.connected) html = dot('bg-amber-400', true) + 'Đang kết nối...';
-            else if (!online.gotState && !online.myColor) html = dot('bg-amber-400', true) + 'Đang vào phòng...';
-            else if (!online.myColor) html = dot('bg-sky-400') + 'Phòng đã đủ 2 người — bạn đang xem trận đấu';
-            else if (!opp) html = dot('bg-amber-400', true) + 'Đang chờ đối thủ — bấm <b class="text-emerald-400">Mời bạn</b> để gửi link';
-            else if (game.game_over()) html = dot('bg-neutral-400') + 'Ván đã kết thúc — bấm <b>Ván mới</b> để chơi tiếp (đổi màu quân)';
+            if (!online.connected) html = dot('bg-amber-400', true) + t('online.connecting');
+            else if (!online.gotState && !online.myColor) html = dot('bg-amber-400', true) + t('online.joining');
+            else if (!online.myColor) html = dot('bg-sky-400') + t('online.full');
+            else if (!opp) html = dot('bg-amber-400', true) + t('online.waiting', { invite: `<b class="text-emerald-400">${t('online.invite')}</b>` });
+            else if (game.game_over()) html = dot('bg-neutral-400') + t('online.over', { newGame: `<b>${t('ctrl.newGame')}</b>` });
             else {
                 const myTurn = game.turn() === online.myColor;
                 html = dot(oppHere ? 'bg-emerald-400' : 'bg-red-400') +
-                    `Bạn cầm <b>${online.myColor === 'w' ? 'Trắng' : 'Đen'}</b> • ` +
-                    (myTurn ? '<b class="text-emerald-400">Tới lượt bạn</b>' : 'Đợi đối thủ đi...') +
-                    (oppHere ? '' : ' <span class="text-red-400">(đối thủ mất kết nối)</span>');
+                    t('online.playing', { color: `<b>${colorName(online.myColor)}</b>` }) + ' • ' +
+                    (myTurn ? `<b class="text-emerald-400">${t('turn.yours')}</b>` : t('turn.waitOpp')) +
+                    (oppHere ? '' : ` <span class="text-red-400">${t('online.oppLost')}</span>`);
             }
             document.getElementById('online-status').innerHTML = html;
         }
 
-        window.onload = () => {
+        window.onload = async () => {
+            await setLanguage(detectLanguage(), false);
             initEngineWorker();
             updateSideButtons();
             resetGame(true); // áp dụng bên đã chọn (máy cầm Trắng thì máy đi trước)
+            window.__gameReady = true;
             // Mở bằng link mời (?room=MÃ) -> tự vào phòng
             const roomParam = new URLSearchParams(location.search).get('room');
             if (roomParam && /^[A-Z0-9]{6}$/i.test(roomParam)) {
