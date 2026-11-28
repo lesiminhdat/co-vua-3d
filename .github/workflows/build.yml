@@ -28,6 +28,10 @@ jobs:
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk CoVua3D.apk
       - uses: actions/upload-artifact@v4
         with: { name: CoVua3D-android-apk, path: app/CoVua3D.apk }
+      - name: Tiện ích Chrome / Edge
+        run: node scripts/build-extension.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: CoVua3D-chrome-extension, path: app/dist/CoVua3D-chrome-extension-*.zip }
 
   ios:
     name: iOS (IPA chưa ký)

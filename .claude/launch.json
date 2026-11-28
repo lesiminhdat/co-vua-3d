@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "co-vua-web", "runtimeExecutable": "node", "runtimeArgs": ["app/scripts/serve.mjs", "5173"], "port": 5173 }
+    { "name": "co-vua-web", "runtimeExecutable": "node", "runtimeArgs": ["app/scripts/serve.mjs", "5173"], "port": 5173 },
+    { "name": "co-vua-extension", "runtimeExecutable": "node", "runtimeArgs": ["app/scripts/serve.mjs", "5174", "extension"], "port": 5174 }
   ]
 }

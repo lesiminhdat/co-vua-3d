@@ -65,6 +65,19 @@ Hết ván bấm **Xem lại ván đấu** (hoặc **Xem lại** ở phần lị
 
 Chạy thử bản web trên máy: `node app/scripts/serve.mjs` rồi mở http://localhost:5173.
 
+## Tiện ích Chrome / Edge
+
+Bấm icon trên thanh công cụ là mở Cờ Vua 3D trong một tab (chơi offline được; chơi online cần mạng).
+
+1. Tải `CoVua3D-chrome-extension-<phiên bản>.zip` ở trang Releases, **giải nén** ra một thư mục cố định (đừng xóa thư mục này sau khi cài).
+2. Chrome: mở `chrome://extensions` — Edge: mở `edge://extensions`.
+3. Bật **Chế độ dành cho nhà phát triển** (Developer mode).
+4. Bấm **Tải tiện ích đã giải nén** (Load unpacked) → chọn thư mục vừa giải nén.
+5. Bấm icon mảnh ghép 🧩 → ghim **Cờ Vua 3D** ra thanh công cụ.
+
+Build tại máy: `cd app && node scripts/prepare.mjs && node scripts/build-extension.mjs` → thư mục `app/extension/` và file zip trong `app/dist/`.
+Chạy thử trong môi trường sandbox giống tiện ích: `node app/scripts/serve.mjs 5174 extension` rồi mở http://localhost:5174.
+
 ## Cài trên điện thoại (file APK / IPA)
 
 **Android:** chép file `.apk` vào điện thoại → mở → cho phép "Cài ứng dụng không rõ nguồn gốc". Đây là bản ký debug; nếu cài bản mới build ở lần chạy khác mà báo xung đột chữ ký, hãy gỡ bản cũ trước.
