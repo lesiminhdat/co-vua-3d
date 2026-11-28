@@ -5,3 +5,6 @@ app/ios/
 *.log
 index.gemini-original.html
 dist-ci/
+
+# Dự án khác trong cùng thư mục — không đưa lên repo cờ vua
+video-editor/
