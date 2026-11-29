@@ -31,6 +31,10 @@ const chessSrc = await save('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.1
 fs.writeFileSync(path.join(vendor, 'chess-src.js'), 'window.__CHESS_SRC=' + JSON.stringify(chessSrc) + ';\n');
 const MQTT_URL = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'; // chơi online
 await save(MQTT_URL, path.join(vendor, 'mqtt.min.js'));
+// Firebase (tài khoản)
+const FB = 'https://www.gstatic.com/firebasejs/11.10.0';
+const FB_FILES = ['firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-firestore-compat.js'];
+for (const f of FB_FILES) await save(`${FB}/${f}`, path.join(vendor, f));
 
 // 2. Font Awesome (css + webfonts)
 const FA = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0';
@@ -65,6 +69,7 @@ rep('<script src="https://cdn.tailwindcss.com"></script>', '<script src="vendor/
 rep('<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" crossorigin="anonymous"></script>',
     '<script src="vendor/chess.min.js"></script>\n    <script src="vendor/chess-src.js"></script>');
 rep(`<script src="${MQTT_URL}"></script>`, '<script src="vendor/mqtt.min.js"></script>');
+for (const f of FB_FILES) rep(`<script src="${FB}/${f}"></script>`, `<script src="vendor/${f}"></script>`);
 rep('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css', 'vendor/fontawesome.css');
 rep('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap', 'vendor/fonts.css');
 // Worker chạy từ blob: không importScripts được file cục bộ -> nhúng mã chess.js vào trước.
@@ -86,6 +91,9 @@ fs.copyFileSync(path.join(root, 'scripts', 'pwa-install.js'), path.join(vendor, 
 // Đa ngôn ngữ: chép i18n/ (100 ngôn ngữ) vào bản web
 fs.rmSync(path.join(www, 'i18n'), { recursive: true, force: true });
 fs.cpSync(path.resolve(root, '..', 'i18n'), path.join(www, 'i18n'), { recursive: true });
+// Mã JS tách riêng (hướng dẫn chơi, tài khoản...)
+fs.rmSync(path.join(www, 'js'), { recursive: true, force: true });
+fs.cpSync(path.resolve(root, '..', 'js'), path.join(www, 'js'), { recursive: true });
 fs.writeFileSync(path.join(www, 'manifest.webmanifest'), JSON.stringify({
   name: 'Cờ Vua 3D', short_name: 'Cờ Vua 3D', description: 'Cờ Vua 3D - Stockfridge AI & Đánh Giá Nước Đi',
   lang: 'vi', start_url: './', scope: './', display: 'standalone', orientation: 'any',

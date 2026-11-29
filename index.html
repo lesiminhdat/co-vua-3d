@@ -9,6 +9,11 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" crossorigin="anonymous"></script>
     <!-- MQTT (chơi online) -->
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <!-- Tài khoản (Firebase) -->
+    <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
     <script src="i18n/languages.js"></script>
     <script src="i18n/vi.js"></script>
@@ -502,6 +507,13 @@
             <button onclick="downloadStandaloneHTML()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow border border-emerald-400/30 flex items-center gap-1.5" title="Tải file index.html để đưa lên mạng miễn phí">
                 <i class="fa-solid fa-download"></i>
                 <span class="hidden sm:inline">Tải file HTML</span>
+            </button>
+            <button id="account-btn" onclick="openAccount()" class="hidden px-2 py-2 bg-[#222222] hover:bg-[#333333] text-neutral-100 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5 max-w-[160px]">
+                <span id="account-btn-icon" class="w-6 h-6 rounded-full bg-[#333] text-neutral-300 text-xs flex items-center justify-center"><i class="fa-solid fa-user"></i></span>
+                <span id="account-btn-label" class="hidden sm:inline truncate">Đăng nhập</span>
+            </button>
+            <button onclick="openTutorial()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-amber-400 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5" title="Hướng dẫn" data-i18n-title="tut.btn">
+                <i class="fa-solid fa-graduation-cap text-base"></i><span class="hidden md:inline" data-i18n="tut.btn">Hướng dẫn</span>
             </button>
             <button onclick="openLanguagePicker()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5 max-w-[150px]" title="Ngôn ngữ" data-i18n-title="hdr.language">
                 <i class="fa-solid fa-language text-base"></i><span id="lang-current" class="hidden sm:inline truncate">Tiếng Việt</span>
@@ -1163,6 +1175,132 @@
         </div>
     </main>
 
+    <!-- Đăng nhập / Đăng ký -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-[99995] modal-backdrop flex items-center justify-center p-4">
+        <form onsubmit="authSubmit(event)" class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-3 max-h-[96vh] overflow-y-auto">
+            <div class="text-center">
+                <div class="w-14 h-14 mx-auto mb-2 bg-gradient-to-br from-[#f0d9b5] to-[#b58863] rounded-2xl flex items-center justify-center text-[#2c180c] text-3xl shadow-lg"><i class="fa-solid fa-chess-king"></i></div>
+                <h2 class="text-lg font-extrabold text-white" data-i18n="acct.welcome">Chào mừng đến Cờ Vua 3D!</h2>
+                <p class="text-xs text-neutral-400" data-i18n="acct.welcomeSub">Đăng nhập để lưu thành tích và hiện tên khi chơi online.</p>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" id="auth-tab-login" onclick="authTab('login')" data-i18n="acct.tabLogin">Đăng nhập</button>
+                <button type="button" id="auth-tab-register" onclick="authTab('register')" data-i18n="acct.tabRegister">Đăng ký</button>
+            </div>
+            <label id="auth-name-row" class="block">
+                <span class="text-xs text-neutral-400" data-i18n="acct.name">Tên hiển thị</span>
+                <input id="auth-name" maxlength="30" autocomplete="nickname" class="mt-1 w-full bg-[#141414] border border-neutral-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            </label>
+            <label class="block">
+                <span class="text-xs text-neutral-400" data-i18n="acct.email">Email</span>
+                <input id="auth-email" type="email" required autocomplete="email" class="mt-1 w-full bg-[#141414] border border-neutral-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" dir="ltr">
+            </label>
+            <label class="block">
+                <span class="text-xs text-neutral-400" data-i18n="acct.password">Mật khẩu</span>
+                <input id="auth-pass" type="password" required minlength="6" class="mt-1 w-full bg-[#141414] border border-neutral-700 rounded-lg px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" data-i18n-placeholder="acct.passwordHint" placeholder="Ít nhất 6 ký tự" dir="ltr">
+            </label>
+            <div id="auth-msg" class="text-xs min-h-[1rem] text-red-400"></div>
+            <button id="auth-submit" type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-neutral-900 font-extrabold rounded-lg"><span id="auth-submit-text">Đăng nhập</span></button>
+            <button id="auth-forgot" type="button" onclick="authForgot()" class="w-full text-xs text-neutral-400 hover:text-white" data-i18n="acct.forgot">Quên mật khẩu?</button>
+            <div id="auth-google-wrap" class="space-y-3">
+                <div class="flex items-center gap-2 text-[11px] text-neutral-500"><span class="flex-1 h-px bg-neutral-700"></span><span data-i18n="acct.or">hoặc</span><span class="flex-1 h-px bg-neutral-700"></span></div>
+                <button id="auth-google" type="button" onclick="authGoogle()" class="w-full py-2.5 bg-white hover:bg-neutral-200 disabled:opacity-60 text-neutral-900 font-bold rounded-lg flex items-center justify-center gap-2"><i class="fa-brands fa-google"></i> <span data-i18n="acct.google">Tiếp tục với Google</span></button>
+            </div>
+            <button id="auth-guest" type="button" onclick="authGuest()" class="w-full py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-200 font-bold rounded-lg text-sm" data-i18n="acct.guestBtn">Chơi không cần tài khoản</button>
+        </form>
+    </div>
+
+    <!-- Bảng tài khoản -->
+    <div id="account-modal" class="hidden fixed inset-0 z-[99995] modal-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) closeAccount()">
+        <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-4 max-h-[96vh] overflow-y-auto">
+            <div class="flex items-center gap-3">
+                <div id="acct-avatar" class="w-12 h-12 rounded-full bg-amber-500 text-neutral-900 text-xl font-extrabold flex items-center justify-center">?</div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-xs text-neutral-500" data-i18n="acct.title">Tài khoản</div>
+                    <div id="acct-email" class="text-sm text-neutral-300 truncate" dir="ltr"></div>
+                </div>
+                <button onclick="closeAccount()" class="w-9 h-9 rounded-lg hover:bg-white/10 text-neutral-300 text-xl leading-none" data-i18n-title="pwa.close" title="Đóng">&times;</button>
+            </div>
+            <label class="block">
+                <span class="text-xs text-neutral-400" data-i18n="acct.name">Tên hiển thị</span>
+                <div class="mt-1 flex gap-2">
+                    <input id="acct-name-input" maxlength="30" class="flex-1 min-w-0 bg-[#141414] border border-neutral-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                    <button onclick="accountSaveName()" class="px-4 bg-[#2a2a2a] hover:bg-[#383838] text-white font-bold rounded-lg text-sm" data-i18n="acct.save">Lưu</button>
+                </div>
+            </label>
+            <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="bg-[#141414] border border-neutral-800 rounded-lg p-2.5">
+                    <div class="text-xs font-bold text-cyan-400 mb-1"><i class="fa-solid fa-snowflake"></i> <span data-i18n="acct.statsAi">Đấu máy</span></div>
+                    <div class="grid grid-cols-3 text-[11px] text-neutral-500"><span data-i18n="acct.win">Thắng</span><span data-i18n="acct.loss">Thua</span><span data-i18n="acct.draw">Hòa</span></div>
+                    <div class="grid grid-cols-3 text-lg font-extrabold"><span id="acct-ai-win" class="text-emerald-400">0</span><span id="acct-ai-loss" class="text-red-400">0</span><span id="acct-ai-draw" class="text-neutral-300">0</span></div>
+                </div>
+                <div class="bg-[#141414] border border-neutral-800 rounded-lg p-2.5">
+                    <div class="text-xs font-bold text-emerald-400 mb-1"><i class="fa-solid fa-globe"></i> <span data-i18n="acct.statsOnline">Online</span></div>
+                    <div class="grid grid-cols-3 text-[11px] text-neutral-500"><span data-i18n="acct.win">Thắng</span><span data-i18n="acct.loss">Thua</span><span data-i18n="acct.draw">Hòa</span></div>
+                    <div class="grid grid-cols-3 text-lg font-extrabold"><span id="acct-on-win" class="text-emerald-400">0</span><span id="acct-on-loss" class="text-red-400">0</span><span id="acct-on-draw" class="text-neutral-300">0</span></div>
+                </div>
+            </div>
+            <div id="acct-msg" class="text-xs text-amber-400 min-h-[1rem]"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="accountLogout()" class="py-2.5 bg-white hover:bg-neutral-200 text-neutral-900 font-extrabold rounded-lg text-sm" data-i18n="acct.logout">Đăng xuất</button>
+                <button onclick="accountDelete()" class="py-2.5 bg-[#2a2a2a] hover:bg-red-900/60 text-red-400 font-bold rounded-lg text-sm" data-i18n="acct.delete">Xóa tài khoản</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hướng dẫn chơi: cách đi quân + khai cuộc -->
+    <div id="tutorial-modal" class="hidden fixed inset-0 z-[99990] modal-backdrop flex items-center justify-center p-2 sm:p-4" onclick="if (event.target === this) closeTutorial()">
+        <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[96vh] flex flex-col overflow-hidden">
+            <div class="flex items-center gap-2 p-3 border-b border-neutral-800">
+                <i class="fa-solid fa-graduation-cap text-amber-400 text-lg"></i>
+                <h2 class="font-extrabold text-white flex-1" data-i18n="tut.title">Hướng dẫn chơi</h2>
+                <button onclick="closeTutorial()" class="w-9 h-9 rounded-lg hover:bg-white/10 text-neutral-300 text-xl leading-none" data-i18n-title="pwa.close" title="Đóng">&times;</button>
+            </div>
+            <div class="flex gap-2 px-3 pt-3">
+                <button id="tut-tab-moves" onclick="tutorialTab('moves')"><i class="fa-solid fa-chess-knight"></i> <span data-i18n="tut.tabMoves">Cách đi quân</span></button>
+                <button id="tut-tab-openings" onclick="tutorialTab('openings')"><i class="fa-solid fa-book-open"></i> <span data-i18n="tut.tabOpenings">Khai cuộc</span></button>
+            </div>
+            <div class="overflow-y-auto p-3 grid md:grid-cols-2 gap-4 items-start">
+                <div class="w-full max-w-[420px] mx-auto">
+                    <div class="board-container" dir="ltr"><div id="tut-board" class="chess-grid"></div></div>
+                </div>
+                <!-- Cách đi quân -->
+                <div id="tut-pane-moves" class="space-y-3 min-w-0">
+                    <div id="tut-lesson-list" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 id="tut-lesson-title" class="text-lg font-extrabold text-amber-400"></h3>
+                        <span id="tut-lesson-count" class="text-xs text-neutral-500 font-mono"></span>
+                    </div>
+                    <p id="tut-lesson-desc" class="text-sm text-neutral-200 leading-relaxed"></p>
+                    <p id="tut-hint" class="text-xs text-emerald-400"></p>
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <button id="tut-lesson-prev" onclick="tutorialStepLesson(-1)" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] disabled:opacity-40 text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="tutorialResetLesson()" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-xs font-bold" data-i18n-title="tut.reset" title="Làm lại"><i class="fa-solid fa-rotate"></i></button>
+                        <button id="tut-lesson-next" onclick="tutorialStepLesson(1)" class="py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-neutral-900 rounded-lg text-sm font-extrabold"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+                <!-- Khai cuộc -->
+                <div id="tut-pane-openings" class="hidden space-y-3 min-w-0">
+                    <div id="tut-op-list" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                    <h3 id="tut-op-name" class="text-lg font-extrabold text-amber-400"></h3>
+                    <div id="tut-op-moves" class="text-sm font-mono flex flex-wrap gap-x-1 gap-y-1 bg-[#141414] border border-neutral-800 rounded-lg p-2" dir="ltr"></div>
+                    <div class="grid grid-cols-4 gap-1.5" dir="ltr">
+                        <button onclick="tutorialGotoPly(0)" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-backward-fast"></i></button>
+                        <button onclick="tutorialStep(-1)" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="tutorialStep(1)" class="py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg text-sm font-extrabold"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button onclick="tutorialStep(Infinity)" class="py-2.5 bg-[#2a2a2a] hover:bg-[#383838] text-neutral-100 rounded-lg text-sm"><i class="fa-solid fa-forward-fast"></i></button>
+                    </div>
+                    <div id="tut-op-count" class="text-xs text-neutral-500 text-center"></div>
+                    <p id="tut-op-desc" class="text-sm text-neutral-200 leading-relaxed"></p>
+                    <div class="bg-[#141414] border border-neutral-800 rounded-lg p-2.5">
+                        <div class="text-xs font-bold text-emerald-400 mb-1"><i class="fa-solid fa-lightbulb"></i> <span data-i18n="tut.keyIdeas">Ý tưởng chính</span></div>
+                        <p id="tut-op-ideas" class="text-sm text-neutral-300 leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Hộp chọn ngôn ngữ -->
     <div id="lang-modal" class="hidden fixed inset-0 z-[100000] modal-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) closeLanguagePicker()">
         <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-sm flex flex-col max-h-[80vh]">
@@ -1251,6 +1389,8 @@
                 refreshEvalCard();
                 if (gameMode === 'online') onlineUpdatePanel();
             }
+            if (window.tutorialRefresh) tutorialRefresh();
+            if (window.accountRefresh) accountRefresh();
             closeLanguagePicker();
         }
 
@@ -2140,6 +2280,12 @@
             if (gameMode === 'online') onlineUpdatePanel();
 
             if (game.game_over() && !reviewGame) {
+                // Ghi thành tích cho tài khoản đang đăng nhập (mỗi ván một lần)
+                if (window.accountRecordGame && (gameMode === 'ai' || (gameMode === 'online' && online.myColor))) {
+                    const me = gameMode === 'ai' ? playerSide : online.myColor;
+                    const result = game.in_checkmate() ? (game.turn() === me ? 'loss' : 'win') : 'draw';
+                    accountRecordGame(gameMode, result, gameMode + ':' + (online.room || '') + ':' + game.history().join(' '));
+                }
                 const modal = document.getElementById('gameover-modal');
                 const title = document.getElementById('gameover-title');
                 const desc = document.getElementById('gameover-desc');
@@ -2302,10 +2448,11 @@
 
             if (gameMode === 'online') {
                 const me = online.myColor;
-                const meLabel = me ? t('player.you', { color: colorName(me) }) : (online.room && online.gotState ? t('player.spectator') : t('player.youPlain'));
+                const myName = window.accountName ? accountName() : '';
+                const meLabel = me ? (myName ? `${myName} (${colorName(me)})` : t('player.you', { color: colorName(me) })) : (online.room && online.gotState ? t('player.spectator') : t('player.youPlain'));
                 const oppColor = me === 'b' ? 'w' : 'b';
                 const oppLabel = online.room
-                    ? (online.players[oppColor] ? t('player.opponent', { color: colorName(oppColor) }) : t('player.waitingOpp'))
+                    ? (online.players[oppColor] ? (online.oppName ? `${online.oppName} (${colorName(oppColor)})` : t('player.opponent', { color: colorName(oppColor) })) : t('player.waitingOpp'))
                     : t('player.onlineOpp');
                 const chip = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/60';
                 const bottomIsMe = boardOrientation === (me || 'w');
@@ -2327,8 +2474,9 @@
                     eloEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/60';
                     avatarEl.innerHTML = '<i class="fa-solid fa-snowflake"></i>';
                 } else {
+                    const myName = window.accountName ? accountName() : '';
                     nameEl.textContent = gameMode === 'ai'
-                        ? t('player.you', { color: colorName(color) })
+                        ? (myName ? `${myName} (${colorName(color)})` : t('player.you', { color: colorName(color) }))
                         : (color === 'w' ? t('player.p1') : t('player.p2'));
                     eloEl.textContent = t('player.tag');
                     eloEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700';
@@ -2701,7 +2849,7 @@
             online.gotState = false;
             online.client.subscribe(ONLINE_TOPIC(room) + '/#', { qos: 1 });
             clearInterval(online.pingTimer);
-            const ping = () => online.client && online.client.connected && online.client.publish(ONLINE_TOPIC(room) + '/ping', JSON.stringify({ id: online.myId, t: Date.now() }));
+            const ping = () => online.client && online.client.connected && online.client.publish(ONLINE_TOPIC(room) + '/ping', JSON.stringify({ id: online.myId, t: Date.now(), name: window.accountName ? accountName() : '' }));
             ping();
             online.pingTimer = setInterval(() => { ping(); onlineUpdatePanel(); }, 8000);
             try { history.replaceState(null, '', location.pathname + '?room=' + room); } catch (e) {}
@@ -2767,6 +2915,7 @@
             online.players = { w: null, b: null };
             online.seq = 0;
             online.opponentSeen = 0;
+            online.oppName = null;
             try { if (/[?&]room=/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) {}
             if (!silent) {
                 boardOrientation = 'w';
@@ -2803,6 +2952,7 @@
 
             if (topic.endsWith('/ping')) {
                 if (msg.id !== online.myId && (msg.id === online.players.w || msg.id === online.players.b)) {
+                    if ((msg.name || '') !== (online.oppName || '')) { online.oppName = String(msg.name || '').slice(0, 30); updatePlayerLabels(); }
                     const wasAway = Date.now() - online.opponentSeen > 25000;
                     online.opponentSeen = Date.now();
                     if (wasAway) onlineUpdatePanel();
@@ -2939,4 +3089,6 @@
         };
     </script>
 
+<script src="js/tutorial.js"></script>
+<script src="js/account.js"></script>
 </body></html>
