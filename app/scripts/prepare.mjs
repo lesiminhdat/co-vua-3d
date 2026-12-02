@@ -72,9 +72,6 @@ rep(`<script src="${MQTT_URL}"></script>`, '<script src="vendor/mqtt.min.js"></s
 for (const f of FB_FILES) rep(`<script src="${FB}/${f}"></script>`, `<script src="vendor/${f}"></script>`);
 rep('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css', 'vendor/fontawesome.css');
 rep('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap', 'vendor/fonts.css');
-// Worker chạy từ blob: không importScripts được file cục bộ -> nhúng mã chess.js vào trước.
-rep("importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');", '');
-rep('new Blob([WORKER_CODE]', 'new Blob([window.__CHESS_SRC, ";", WORKER_CODE]');
 // Bản app: ẩn nút "Tải file HTML", chừa vùng tai thỏ / thanh điều hướng trên điện thoại.
 rep('</head>', `<style>
       [onclick*="downloadStandaloneHTML"]{display:none!important}

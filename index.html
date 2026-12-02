@@ -2,7 +2,7 @@
 <html lang="vi"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cờ Vua 3D - Stockfridge AI &amp; Đánh Giá Nước Đi</title>
+    <title>Cờ Vua 3D - Stockfridge AI</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chess.js -->
@@ -14,6 +14,9 @@
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
+    <!-- Engine cờ Stockfridge (chạy trong Web Worker) -->
+    <script src="js/engine.js"></script>
+    <script src="js/themes.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
     <script src="i18n/languages.js"></script>
     <script src="i18n/vi.js"></script>
@@ -424,6 +427,57 @@
             backdrop-filter: blur(5px);
         }
 
+        /* Kiểu bàn cờ (nút Giao diện) */
+        html[data-board="classic"] .square.light { background: #f0d9b5; color: #b58863; }
+        html[data-board="classic"] .square.dark { background: #b58863; color: #f0d9b5; }
+        html[data-board="classic"] .board-container { border-color: #7a5230; background-color: #7a5230; }
+        html[data-board="green"] .square.light { background: #eeeed2; color: #769656; }
+        html[data-board="green"] .square.dark { background: #769656; color: #eeeed2; }
+        html[data-board="green"] .board-container { border-color: #3f5a2c; background-color: #3f5a2c; }
+        html[data-board="blue"] .square.light { background: #dee3e6; color: #8ca2ad; }
+        html[data-board="blue"] .square.dark { background: #8ca2ad; color: #dee3e6; }
+        html[data-board="blue"] .board-container { border-color: #4a5e69; background-color: #4a5e69; }
+        html[data-board="purple"] .square.light { background: #efeaf6; color: #8f7bb5; }
+        html[data-board="purple"] .square.dark { background: #8f7bb5; color: #efeaf6; }
+        html[data-board="purple"] .board-container { border-color: #4b3d6e; background-color: #4b3d6e; }
+        html[data-board="gray"] .square.light { background: #e6e6e6; color: #9a9a9a; }
+        html[data-board="gray"] .square.dark { background: #9a9a9a; color: #e6e6e6; }
+        html[data-board="gray"] .board-container { border-color: #4a4a4a; background-color: #4a4a4a; }
+        html[data-board="coral"] .square.light { background: #f6e5d3; color: #d77b62; }
+        html[data-board="coral"] .square.dark { background: #d77b62; color: #f6e5d3; }
+        html[data-board="coral"] .board-container { border-color: #7d3a2a; background-color: #7d3a2a; }
+        html[data-board="ice"] .square.light { background: #e8f2f8; color: #7fa7c4; }
+        html[data-board="ice"] .square.dark { background: #7fa7c4; color: #e8f2f8; }
+        html[data-board="ice"] .board-container { border-color: #3a5c76; background-color: #3a5c76; }
+        html[data-board="night"] .square.light { background: #7a8796; color: #3d4a5a; }
+        html[data-board="night"] .square.dark { background: #3d4a5a; color: #7a8796; }
+        html[data-board="night"] .board-container { border-color: #1f2731; background-color: #1f2731; }
+
+        /* Kéo-thả quân */
+        #chessboard { touch-action: none; }
+        .drag-ghost {
+            position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none;
+            filter: drop-shadow(0 14px 10px rgba(0,0,0,.45));
+            will-change: transform;
+        }
+        .drag-ghost .piece-svg { width: 100%; height: 100%; filter: none; }
+        .square.drag-over { box-shadow: inset 0 0 0 4px rgba(255,255,255,.75); }
+        .piece-wrapper.captured-ghost { position: absolute; inset: 7%; width: auto; height: auto; z-index: 19; }
+
+        /* Đã tắt đánh giá nước đi: ẩn thanh đánh giá, thẻ nhận xét và nhãn trên bàn */
+        html.no-eval .eval-bar-container,
+        html.no-eval #latest-eval-card,
+        html.no-eval .eval-badge-on-board { display: none !important; }
+
+        /* Bàn cờ luôn đúng 8×8 ô vuông: không cho hình quân cờ làm "phình" hàng/cột
+           (trên Safari iPhone, hàng cao hơn ô làm hàng 1 bị đẩy ra ngoài khung) */
+        .chess-grid {
+            grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+            grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
+        }
+        .chess-grid > .square { min-width: 0; min-height: 0; }
+        .piece-wrapper { max-height: 86%; }
+
         /* Chữ dài (nhiều ngôn ngữ) không được tràn khỏi nút: cho xuống dòng, căn giữa */
         #mode-ai, #mode-pvp, #mode-online, #side-w, #side-b, #side-random {
             min-width: 0; text-align: center; line-height: 1.2; flex-wrap: wrap; overflow-wrap: anywhere;
@@ -490,20 +544,20 @@
 <body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 md:p-6">
 
     <!-- Header -->
-    <header id="app-header" class="w-full max-w-6xl flex items-center justify-between mb-4 px-2">
-        <div class="flex items-center gap-3">
-            <div class="w-11 h-11 bg-gradient-to-br from-[#f0d9b5] to-[#b58863] rounded-xl flex items-center justify-center text-[#2c180c] text-2xl shadow-lg border border-[#f0d9b5]/40">
+    <header id="app-header" class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 px-1 sm:px-2">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 flex-none bg-gradient-to-br from-[#f0d9b5] to-[#b58863] rounded-xl flex items-center justify-center text-[#2c180c] text-2xl shadow-lg border border-[#f0d9b5]/40">
                 <i class="fa-solid fa-chess-king"></i>
             </div>
             <div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
-                    <span data-i18n="app.title">Cờ Vua 3D</span> <span class="text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Stockfridge Edition</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2 whitespace-nowrap">
+                    <span data-i18n="app.title">Cờ Vua 3D</span> <span class="hidden sm:inline text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Stockfridge Edition</span>
                 </h1>
-                <p class="text-xs text-neutral-400" data-i18n="app.tagline">Bàn cờ Gỗ Cổ Điển • Quân cờ 3D • Chấm điểm nước đi chuẩn xác</p>
+                <p class="hidden sm:block text-xs text-neutral-400" data-i18n="app.tagline">Bàn cờ gỗ cổ điển • Quân cờ 3D • Đấu máy, đấu bạn &amp; online</p>
             </div>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
             <button onclick="downloadStandaloneHTML()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow border border-emerald-400/30 flex items-center gap-1.5" title="Tải file index.html để đưa lên mạng miễn phí">
                 <i class="fa-solid fa-download"></i>
                 <span class="hidden sm:inline">Tải file HTML</span>
@@ -511,6 +565,9 @@
             <button id="account-btn" onclick="openAccount()" class="hidden px-2 py-2 bg-[#222222] hover:bg-[#333333] text-neutral-100 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5 max-w-[160px]">
                 <span id="account-btn-icon" class="w-6 h-6 rounded-full bg-[#333] text-neutral-300 text-xs flex items-center justify-center"><i class="fa-solid fa-user"></i></span>
                 <span id="account-btn-label" class="hidden sm:inline truncate">Đăng nhập</span>
+            </button>
+            <button onclick="openThemes()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-pink-300 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5" title="Giao diện" data-i18n-title="theme.btn">
+                <i class="fa-solid fa-palette text-base"></i><span class="hidden lg:inline" data-i18n="theme.btn">Giao diện</span>
             </button>
             <button onclick="openTutorial()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-amber-400 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5" title="Hướng dẫn" data-i18n-title="tut.btn">
                 <i class="fa-solid fa-graduation-cap text-base"></i><span class="hidden md:inline" data-i18n="tut.btn">Hướng dẫn</span>
@@ -1151,7 +1208,7 @@
             <!-- Lịch sử nước đi kèm nhãn đánh giá -->
             <div class="flex-1 flex flex-col overflow-hidden mt-2">
                 <div class="px-4 py-2 bg-[#161616] border-y border-neutral-800 flex justify-between text-xs font-bold text-neutral-400">
-                    <span data-i18n="hist.title">Lịch sử &amp; Đánh giá nước đi</span>
+                    <span data-i18n="hist.title">Lịch sử nước đi</span>
                     <span class="flex items-center gap-2">
                         <button id="btn-review" onclick="startReview(1)" class="hidden text-amber-400 hover:text-amber-300 font-bold"><i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="review.btn">Xem lại</span></button>
                         <span id="move-count">0 nước</span>
@@ -1301,6 +1358,25 @@
         </div>
     </div>
 
+    <!-- Giao diện: màu bàn cờ & quân -->
+    <div id="theme-modal" class="hidden fixed inset-0 z-[99990] modal-backdrop flex items-center justify-center p-3" onclick="if (event.target === this) closeThemes()">
+        <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-md max-h-[94vh] overflow-y-auto p-4 space-y-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-palette text-pink-300 text-lg"></i>
+                <h2 class="font-extrabold text-white flex-1" data-i18n="theme.title">Giao diện bàn cờ</h2>
+                <button onclick="closeThemes()" class="w-9 h-9 rounded-lg hover:bg-white/10 text-neutral-300 text-xl leading-none" data-i18n-title="pwa.close" title="Đóng">&times;</button>
+            </div>
+            <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2" data-i18n="theme.board">Bàn cờ</div>
+                <div id="theme-boards" class="grid grid-cols-3 gap-2"></div>
+            </div>
+            <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2" data-i18n="theme.pieces">Quân cờ</div>
+                <div id="theme-pieces" class="grid grid-cols-3 gap-2"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Hộp chọn ngôn ngữ -->
     <div id="lang-modal" class="hidden fixed inset-0 z-[100000] modal-backdrop flex items-center justify-center p-4" onclick="if (event.target === this) closeLanguagePicker()">
         <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-sm flex flex-col max-h-[80vh]">
@@ -1390,6 +1466,7 @@
                 if (gameMode === 'online') onlineUpdatePanel();
             }
             if (window.tutorialRefresh) tutorialRefresh();
+            if (window.themesRefresh) themesRefresh();
             if (window.accountRefresh) accountRefresh();
             closeLanguagePicker();
         }
@@ -1426,14 +1503,14 @@
         const SVG_DEFS = `
             <defs>
                 <linearGradient id="whiteGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="65%" stop-color="#e5e5e5"/>
-                    <stop offset="100%" stop-color="#b8b8b8"/>
+                    <stop offset="0%" stop-color="#ffffff" style="stop-color: var(--w0, #ffffff)"/>
+                    <stop offset="65%" stop-color="#e5e5e5" style="stop-color: var(--w1, #e5e5e5)"/>
+                    <stop offset="100%" stop-color="#b8b8b8" style="stop-color: var(--w2, #b8b8b8)"/>
                 </linearGradient>
                 <linearGradient id="blackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#525252"/>
-                    <stop offset="50%" stop-color="#262626"/>
-                    <stop offset="100%" stop-color="#0a0a0a"/>
+                    <stop offset="0%" stop-color="#525252" style="stop-color: var(--b0, #525252)"/>
+                    <stop offset="50%" stop-color="#262626" style="stop-color: var(--b1, #262626)"/>
+                    <stop offset="100%" stop-color="#0a0a0a" style="stop-color: var(--b2, #0a0a0a)"/>
                 </linearGradient>
             </defs>
         `;
@@ -1456,13 +1533,46 @@
         /**
          * CẤU HÌNH CẤP ĐỘ & ELO CỦA STOCKFRIDGE
          */
+        // Cấu hình 5 cấp độ cho engine mới (js/engine.js):
+        // depth = độ sâu tối đa, time = thời gian nghĩ (ms), noise = độ "lệch" ngẫu nhiên khi chọn nước (điểm),
+        // blunder = xác suất đi bừa một nước, qs = xét hết chuỗi ăn quân, book = đi theo sách khai cuộc
         const STOCKFRIDGE_LEVELS = {
-            1: { name: 'Level 1', elo: 400, depth: 1, randomness: 0.55, desc: 'Tủ lạnh mini (Mới tập chơi)' },
-            2: { name: 'Level 2', elo: 800, depth: 2, randomness: 0.25, desc: 'Tủ lạnh gia đình (Cơ bản)' },
-            3: { name: 'Level 3', elo: 1200, depth: 2, randomness: 0.05, desc: 'Tủ đông công nghiệp (Trung cấp)' },
-            4: { name: 'Level 4', elo: 1600, depth: 3, randomness: 0.0,  desc: 'Kho lạnh thông minh (Nâng cao)' },
-            5: { name: 'Level 5', elo: 2000, depth: 3, randomness: 0.0,  desc: 'Siêu máy tính làm lạnh (Cao thủ)', tacticalBonus: true }
+            1: { name: 'Level 1', elo: 400,  depth: 1,  qs: false, noise: 200, blunder: 0.25, book: false },
+            2: { name: 'Level 2', elo: 800,  depth: 2,  noise: 90, blunder: 0.08, book: false },
+            3: { name: 'Level 3', elo: 1200, depth: 4,  time: 700,  noise: 25, book: true },
+            4: { name: 'Level 4', elo: 1600, depth: 8,  time: 1300, noise: 8,  book: true },
+            5: { name: 'Level 5', elo: 2000, depth: 30, time: 2500, noise: 0,  book: true }
         };
+
+        // Sách khai cuộc: máy cấp 3–5 đi theo các thế trận chuẩn ở những nước đầu
+        const OPENING_BOOK = [
+            'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+',
+            'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O',
+            'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O',
+            'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6',
+            'e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4 d5',
+            'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6',
+            'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5',
+            'e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7',
+            'e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7',
+            'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6',
+            'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6',
+            'd4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3',
+            'd4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4',
+            'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5',
+            'd4 Nf6 c4 e6 Nc3 Bb4 e3 O-O',
+            'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6',
+            'c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2',
+            'Nf3 d5 g3 Nf6 Bg2 e6 O-O Be7'
+        ].map(l => l.split(' '));
+
+        function bookMove(history) {
+            if (history.length >= 12) return null;
+            const next = OPENING_BOOK
+                .filter(line => line.length > history.length && history.every((m, i) => line[i] === m))
+                .map(line => line[history.length]);
+            return next.length ? next[Math.floor(Math.random() * next.length)] : null;
+        }
 
         /**
          * CẤU HÌNH ĐÁNH GIÁ NƯỚC ĐI (MOVE CLASSIFICATION)
@@ -1499,6 +1609,9 @@
         try { sideChoice = localStorage.getItem('covua3d-side') || 'w'; } catch (e) {}
         let playerSide = sideChoice === 'b' ? 'b' : 'w';
         const aiColor = () => (playerSide === 'w' ? 'b' : 'w');
+        // Tắt tính năng chấm điểm / đánh giá nước đi (thanh đánh giá, thẻ nhận xét, nhãn Tốt/Tệ...)
+        const EVALUATION_ENABLED = false;
+        if (!EVALUATION_ENABLED) document.documentElement.classList.add('no-eval');
         let reviewGame = null; // Bản sao ván cờ khi đang xem lại (null = đang chơi bình thường)
         let reviewPly = 0;     // Đang xem tới nước thứ mấy
 
@@ -1576,260 +1689,7 @@
             document.getElementById('sound-icon').className = isSoundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-red-400';
         }
 
-        /**
-         * WEB WORKER ĐA LUỒNG CHO ENGINE STOCKFRIDGE & CHẤM ĐIỂM NƯỚC ĐI
-         * Tách 100% tính toán AI khỏi Main Thread để giao diện đạt 60fps tuyệt đối
-         */
-        const WORKER_CODE = `
-            importScripts('https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js');
-
-            const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-            const PST = {
-                p: [
-                    [0,  0,  0,  0,  0,  0,  0,  0],
-                    [50, 50, 50, 50, 50, 50, 50, 50],
-                    [10, 10, 20, 30, 30, 20, 10, 10],
-                    [5,  5, 10, 25, 25, 10,  5,  5],
-                    [0,  0,  0, 22, 22,  0,  0,  0],
-                    [5, -5,-10,  0,  0,-10, -5,  5],
-                    [5, 10, 10,-20,-20, 10, 10,  5],
-                    [0,  0,  0,  0,  0,  0,  0,  0]
-                ],
-                n: [
-                    [-50,-40,-30,-30,-30,-30,-40,-50],
-                    [-40,-20,  0,  0,  0,  0,-20,-40],
-                    [-30,  0, 10, 15, 15, 10,  0,-30],
-                    [-30,  5, 15, 20, 20, 15,  5,-30],
-                    [-30,  0, 15, 20, 20, 15,  0,-30],
-                    [-30,  5, 10, 15, 15, 10,  5,-30],
-                    [-40,-20,  0,  5,  5,  0,-20,-40],
-                    [-50,-40,-30,-30,-30,-30,-40,-50]
-                ],
-                b: [
-                    [-20,-10,-10,-10,-10,-10,-10,-20],
-                    [-10,  0,  0,  0,  0,  0,  0,-10],
-                    [-10,  0,  5, 10, 10,  5,  0,-10],
-                    [-10,  5,  5, 10, 10,  5,  5,-10],
-                    [-10,  0, 10, 10, 10, 10,  0,-10],
-                    [-10, 10, 10, 10, 10, 10, 10,-10],
-                    [-10,  5,  0,  0,  0,  0,  5,-10],
-                    [-20,-10,-10,-10,-10,-10,-10,-20]
-                ],
-                r: [
-                    [0,  0,  0,  0,  0,  0,  0,  0],
-                    [5, 10, 10, 10, 10, 10, 10,  5],
-                    [-5,  0,  0,  0,  0,  0,  0, -5],
-                    [-5,  0,  0,  0,  0,  0,  0, -5],
-                    [-5,  0,  0,  0,  0,  0,  0, -5],
-                    [-5,  0,  0,  0,  0,  0,  0, -5],
-                    [-5,  0,  0,  0,  0,  0,  0, -5],
-                    [0,  0,  0,  5,  5,  0,  0,  0]
-                ],
-                q: [
-                    [-20,-10,-10, -5, -5,-10,-10,-20],
-                    [-10,  0,  0,  0,  0,  0,  0,-10],
-                    [-10,  0,  5,  5,  5,  5,  0,-10],
-                    [-5,  0,  5,  5,  5,  5,  0, -5],
-                    [0,  0,  5,  5,  5,  5,  0, -5],
-                    [-10,  5,  5,  5,  5,  5,  0,-10],
-                    [-10,  0,  5,  0,  0,  0,  0,-10],
-                    [-20,-10,-10, -5, -5,-10,-10,-20]
-                ],
-                k: [
-                    [-30,-40,-40,-50,-50,-40,-40,-30],
-                    [-30,-40,-40,-50,-50,-40,-40,-30],
-                    [-30,-40,-40,-50,-50,-40,-40,-30],
-                    [-30,-40,-40,-50,-50,-40,-40,-30],
-                    [-20,-30,-30,-40,-40,-30,-30,-20],
-                    [-10,-20,-20,-20,-20,-20,-20,-10],
-                    [20, 20,  0,  0,  0,  0, 20, 20],
-                    [20, 30, 10,  0,  0, 10, 30, 20]
-                ]
-            };
-
-            function evaluateBoard(gameInstance) {
-                if (gameInstance.in_checkmate()) {
-                    return gameInstance.turn() === 'w' ? -99999 : 99999;
-                }
-                if (gameInstance.in_draw()) return 0;
-
-                const board = gameInstance.board();
-                let total = 0;
-                for (let i = 0; i < 8; i++) {
-                    for (let j = 0; j < 8; j++) {
-                        const p = board[i][j];
-                        if (p) {
-                            const posBonus = p.color === 'w' ? PST[p.type][i][j] : PST[p.type][7 - i][j];
-                            const val = PIECE_VALUES[p.type] + posBonus;
-                            total += (p.color === 'w' ? val : -val);
-                        }
-                    }
-                }
-                return total;
-            }
-
-            function orderMoves(moves) {
-                return moves.sort((a, b) => {
-                    let scoreA = 0, scoreB = 0;
-                    if (a.captured) scoreA += 10 * PIECE_VALUES[a.captured] - PIECE_VALUES[a.piece];
-                    if (b.captured) scoreB += 10 * PIECE_VALUES[b.captured] - PIECE_VALUES[b.piece];
-                    if (a.promotion) scoreA += 800;
-                    if (b.promotion) scoreB += 800;
-                    return scoreB - scoreA;
-                });
-            }
-
-            function minimax(depth, gameInstance, alpha, beta, isMaximisingPlayer) {
-                if (depth === 0 || gameInstance.game_over()) {
-                    return evaluateBoard(gameInstance);
-                }
-
-                const moves = orderMoves(gameInstance.moves({ verbose: true }));
-
-                if (isMaximisingPlayer) {
-                    let maxEval = -Infinity;
-                    for (let i = 0; i < moves.length; i++) {
-                        gameInstance.move(moves[i]);
-                        const ev = minimax(depth - 1, gameInstance, alpha, beta, false);
-                        gameInstance.undo();
-                        maxEval = Math.max(maxEval, ev);
-                        alpha = Math.max(alpha, ev);
-                        if (beta <= alpha) break;
-                    }
-                    return maxEval;
-                } else {
-                    let minEval = Infinity;
-                    for (let i = 0; i < moves.length; i++) {
-                        gameInstance.move(moves[i]);
-                        const ev = minimax(depth - 1, gameInstance, alpha, beta, true);
-                        gameInstance.undo();
-                        minEval = Math.min(minEval, ev);
-                        beta = Math.min(beta, ev);
-                        if (beta <= alpha) break;
-                    }
-                    return minEval;
-                }
-            }
-
-            function analyzeMove(fenBefore, moveExecuted) {
-                const tempGame = new Chess(fenBefore);
-                const moverColor = tempGame.turn();
-                const isWhite = moverColor === 'w';
-                const searchDepth = 3;
-
-                const allMoves = orderMoves(tempGame.moves({ verbose: true }));
-                let bestPerspectiveEval = -Infinity;
-                let secondBestPerspectiveEval = -Infinity;
-                let bestMoveSan = allMoves.length > 0 ? allMoves[0].san : moveExecuted.san;
-                let playedPerspectiveEval = null;
-
-                for (let i = 0; i < allMoves.length; i++) {
-                    const m = allMoves[i];
-                    tempGame.move(m);
-                    const rawWhiteScore = minimax(searchDepth - 1, tempGame, -Infinity, Infinity, !isWhite);
-                    const perspectiveScore = isWhite ? rawWhiteScore : -rawWhiteScore;
-                    tempGame.undo();
-
-                    if (m.san === moveExecuted.san) {
-                        playedPerspectiveEval = perspectiveScore;
-                    }
-                    if (perspectiveScore > bestPerspectiveEval) {
-                        secondBestPerspectiveEval = bestPerspectiveEval;
-                        bestPerspectiveEval = perspectiveScore;
-                        bestMoveSan = m.san;
-                    } else if (perspectiveScore > secondBestPerspectiveEval) {
-                        secondBestPerspectiveEval = perspectiveScore;
-                    }
-                }
-
-                if (playedPerspectiveEval === null) {
-                    tempGame.move(moveExecuted);
-                    const rawScore = minimax(searchDepth - 1, tempGame, -Infinity, Infinity, !isWhite);
-                    playedPerspectiveEval = isWhite ? rawScore : -rawScore;
-                    tempGame.undo();
-                }
-
-                const evalDrop = Math.max(0, bestPerspectiveEval - playedPerspectiveEval);
-                const gapToSecond = secondBestPerspectiveEval === -Infinity
-                    ? 0
-                    : Math.max(0, bestPerspectiveEval - secondBestPerspectiveEval);
-
-                tempGame.move(moveExecuted);
-                const opponentReplies = tempGame.moves({ verbose: true });
-                const canOpponentCaptureMovedPiece = opponentReplies.some(r => r.to === moveExecuted.to);
-                const movedPieceValue = PIECE_VALUES[moveExecuted.piece];
-                const capturedPieceValue = moveExecuted.captured ? PIECE_VALUES[moveExecuted.captured] : 0;
-                const isSacrificeOffer = canOpponentCaptureMovedPiece && (movedPieceValue > capturedPieceValue + 100);
-                tempGame.undo();
-
-                let ratingKey = 'good';
-                if (evalDrop <= 15 && isSacrificeOffer && playedPerspectiveEval >= 120) {
-                    ratingKey = 'brilliant';
-                } else if (evalDrop <= 10 && gapToSecond >= 120 && playedPerspectiveEval > -150) {
-                    ratingKey = 'great';
-                } else if (evalDrop <= 35) {
-                    ratingKey = 'best';
-                } else if (evalDrop <= 90) {
-                    ratingKey = 'good';
-                } else if (evalDrop <= 220) {
-                    ratingKey = 'mistake';
-                } else {
-                    ratingKey = 'blunder';
-                }
-
-                const whitePerspectiveAfterMove = isWhite ? playedPerspectiveEval : -playedPerspectiveEval;
-                return {
-                    key: ratingKey,
-                    evalAfterWhite: whitePerspectiveAfterMove,
-                    evalDrop: Math.round(evalDrop),
-                    bestMoveSan: bestMoveSan
-                };
-            }
-
-            function computeAiMove(fen, cfg) {
-                const g = new Chess(fen);
-                const moves = g.moves({ verbose: true });
-                if (moves.length === 0) return { move: null, evalScore: evaluateBoard(g) };
-
-                if (cfg.randomness > 0 && Math.random() < cfg.randomness) {
-                    const randMove = moves[Math.floor(Math.random() * moves.length)];
-                    g.move(randMove);
-                    const sc = evaluateBoard(g);
-                    return { move: randMove, evalScore: sc };
-                }
-
-                // Máy cầm được cả hai màu: cầm Trắng thì tìm điểm cao nhất, cầm Đen thì tìm điểm thấp nhất
-                const aiIsWhite = g.turn() === 'w';
-                let bestMove = null;
-                let bestValue = aiIsWhite ? -Infinity : Infinity;
-                const ordered = orderMoves([...moves].sort(() => Math.random() - 0.5));
-
-                for (let i = 0; i < ordered.length; i++) {
-                    const m = ordered[i];
-                    g.move(m);
-                    let val = minimax(cfg.depth - 1, g, -Infinity, Infinity, !aiIsWhite);
-                    if (cfg.tacticalBonus && g.in_check()) val += aiIsWhite ? 25 : -25;
-                    g.undo();
-
-                    if (aiIsWhite ? val > bestValue : val < bestValue) {
-                        bestValue = val;
-                        bestMove = m;
-                    }
-                }
-                return { move: bestMove || moves[0], evalScore: bestValue };
-            }
-
-            self.onmessage = function(e) {
-                const { id, type, payload } = e.data;
-                if (type === 'ANALYZE') {
-                    const res = analyzeMove(payload.fenBefore, payload.moveResult);
-                    self.postMessage({ id, type: 'ANALYZE_DONE', result: res });
-                } else if (type === 'AI_MOVE') {
-                    const res = computeAiMove(payload.fen, payload.cfg);
-                    self.postMessage({ id, type: 'AI_MOVE_DONE', result: res });
-                }
-            };
-        `;
+        // Engine AI: xem js/engine.js (ENGINE_MODULE)
 
         let engineWorker = null;
         let workerTaskId = 0;
@@ -1837,7 +1697,7 @@
 
         function initEngineWorker() {
             try {
-                const blob = new Blob([WORKER_CODE], { type: 'application/javascript' });
+                const blob = new Blob(['(' + ENGINE_MODULE.toString() + ')(self);'], { type: 'application/javascript' });
                 engineWorker = new Worker(URL.createObjectURL(blob));
                 engineWorker.onmessage = (e) => {
                     const { id, result } = e.data;
@@ -1891,7 +1751,16 @@
 
             const fenSnapshot = game.fen();
             const cfg = STOCKFRIDGE_LEVELS[aiLevel];
-            const aiResult = await runWorkerTask('AI_MOVE', { fen: fenSnapshot, cfg });
+            let aiResult = null;
+            const book = cfg.book ? bookMove(game.history()) : null;
+            if (book) {
+                // Nước trong sách: chờ một chút cho giống người đang suy nghĩ
+                await new Promise(r => setTimeout(r, 450 + Math.random() * 400));
+                const probe = new Chess(fenSnapshot);
+                const mv = probe.move(book);
+                if (mv) aiResult = { move: { from: mv.from, to: mv.to, promotion: mv.promotion }, evalScore: 0 };
+            }
+            if (!aiResult) aiResult = await runWorkerTask('AI_MOVE', { fen: fenSnapshot, cfg });
 
             isAiThinking = false;
             document.getElementById('ai-thinking').classList.add('hidden');
@@ -1927,7 +1796,11 @@
 
         function executeMoveWithFLIP(moveObj, isHumanMove = true, fromRemote = false) {
             const fromEl = document.querySelector(`[data-square="${moveObj.from}"]`);
-            const firstRect = fromEl ? fromEl.getBoundingClientRect() : null;
+            // Kéo-thả: quân bắt đầu bay từ chỗ người chơi thả tay, không phải từ ô cũ
+            const dropRect = window.__dropRect || null;
+            window.__dropRect = null;
+            const firstRect = dropRect || (fromEl ? fromEl.getBoundingClientRect() : null);
+            const toEl = document.querySelector(`[data-square="${moveObj.to}"]`);
 
             const fenBefore = game.fen();
             const moveResult = game.move({
@@ -1946,25 +1819,36 @@
             selectedSquare = null;
             legalMoves = [];
 
-            if (firstRect && !reviewGame) {
-                pendingFlipAnimation = {
-                    toSquare: moveResult.to,
-                    firstRect: firstRect
-                };
+            // Chuẩn bị hoạt ảnh: quân đi, Xe khi nhập thành, quân bị ăn (lấy từ bàn cờ cũ trước khi vẽ lại)
+            let landingMs = 0;
+            if (firstRect && !reviewGame && toEl) {
+                const sqSize = toEl.getBoundingClientRect().width || 60;
+                const toRect = toEl.getBoundingClientRect();
+                const dist = Math.hypot(firstRect.left - toRect.left, firstRect.top - toRect.top) / sqSize;
+                const duration = dropRect ? 170 : Math.round(Math.min(560, 260 + dist * 45));
+                const anim = { toSquare: moveResult.to, firstRect, duration, dropped: !!dropRect, knight: moveResult.piece === 'n' };
+                if (moveResult.flags.includes('k') || moveResult.flags.includes('q')) {
+                    const r = moveResult.color === 'w' ? '1' : '8';
+                    const rookFrom = (moveResult.flags.includes('k') ? 'h' : 'a') + r;
+                    const rookTo = (moveResult.flags.includes('k') ? 'f' : 'd') + r;
+                    const rf = document.querySelector(`[data-square="${rookFrom}"]`);
+                    if (rf) anim.rook = { toSquare: rookTo, firstRect: rf.getBoundingClientRect() };
+                }
+                if (moveResult.captured) {
+                    const capSq = moveResult.flags.includes('e') ? moveResult.to[0] + moveResult.from[1] : moveResult.to;
+                    const capEl = document.querySelector(`[data-square="${capSq}"] .piece-wrapper`);
+                    if (capEl) anim.captured = { square: capSq, html: capEl.innerHTML };
+                }
+                pendingFlipAnimation = anim;
+                landingMs = Math.round(duration * 0.86);
             }
 
-            // Phát âm thanh ngay lập tức qua Web Audio API
-            if (game.in_checkmate() || game.in_draw()) {
-                playSound('gameover');
-            } else if (game.in_check()) {
-                playSound('check');
-            } else if (moveResult.flags.includes('k') || moveResult.flags.includes('q')) {
-                playSound('castle');
-            } else if (moveResult.captured) {
-                playSound('capture');
-            } else {
-                playSound('move');
-            }
+            // Âm thanh phát đúng lúc quân chạm bàn
+            const soundType = (game.in_checkmate() || game.in_draw()) ? 'gameover'
+                : game.in_check() ? 'check'
+                : (moveResult.flags.includes('k') || moveResult.flags.includes('q')) ? 'castle'
+                : moveResult.captured ? 'capture' : 'move';
+            if (landingMs) setTimeout(() => playSound(soundType), landingMs); else playSound(soundType);
 
             // Vẽ lại bàn cờ và kích hoạt FLIP glide mượt mà trên GPU
             updateUI();
@@ -1973,7 +1857,7 @@
             if (gameMode === 'online' && !fromRemote) onlinePublishState();
 
             if (moveResult.captured) {
-                spawnCaptureParticles(moveResult.to);
+                setTimeout(() => spawnCaptureParticles(moveResult.to), landingMs);
             }
 
             // Xử lý phân tích nước đi trên Web Worker nền (không chạm vào Main Thread)
@@ -1981,7 +1865,8 @@
                 const moveIndex = moveEvaluations.length;
                 moveEvaluations.push(null);
 
-                runWorkerTask('ANALYZE', { fenBefore, moveResult }).then((rawEval) => {
+                // Tính năng chấm điểm nước đi đã tắt (EVALUATION_ENABLED = false)
+                if (EVALUATION_ENABLED) runWorkerTask('ANALYZE', { fenBefore, moveResult }).then((rawEval) => {
                     if (!rawEval) return;
                     const fullEval = {
                         key: rawEval.key,
@@ -2063,7 +1948,8 @@
         /**
          * XỬ LÝ TƯƠNG TÁC BÀN CỜ
          */
-        function handleSquareClick(squareName) {
+        function handleSquareClick(squareName, fromDrag = false) {
+            if (!fromDrag && Date.now() < drag.suppressClick) return; // vừa kéo-thả xong
             if (reviewGame) return; // Đang xem lại ván: không cho đi quân
             if (game.game_over() || isAiThinking) return;
             if (gameMode === 'ai' && game.turn() === aiColor()) return;
@@ -2213,39 +2099,169 @@
 
             boardEl.appendChild(fragment);
 
-            // Thực thi FLIP Animation ngay trên phần tử đích (Zero DOM Clone, 60fps mượt tuyệt đối)
+            // Hoạt ảnh quân đi: nhấc lên – bay – đặt xuống (xem runMoveAnimation)
             if (pendingFlipAnimation) {
-                const { toSquare, firstRect } = pendingFlipAnimation;
+                const anim = pendingFlipAnimation;
                 pendingFlipAnimation = null;
+                runMoveAnimation(boardEl, anim);
+            }
+        }
 
-                const toSquareEl = boardEl.querySelector(`[data-square="${toSquare}"]`);
-                const pieceWrapper = toSquareEl ? toSquareEl.querySelector('.piece-wrapper') : null;
+        /**
+         * HOẠT ẢNH QUÂN ĐI "THẬT": quân được nhấc lên (to ra, bóng đổ dài), bay theo đường cong
+         * (Mã nhảy vòng cao hơn), hạ xuống và nhún nhẹ; quân bị ăn mờ dần đúng lúc bị đè lên.
+         */
+        function animatePieceTo(wrapper, firstRect, duration, opts = {}) {
+            const lastRect = wrapper.parentElement.getBoundingClientRect();
+            const dx = firstRect.left - lastRect.left, dy = firstRect.top - lastRect.top;
+            const size = lastRect.width || 60;
+            if (!wrapper.animate) return;
+            const lift = opts.dropped ? size * 0.04 : size * (opts.knight ? 0.34 : 0.16);
+            const shadowLow = 'drop-shadow(0 4px 3px rgba(25,12,4,.55))';
+            const shadowHigh = `drop-shadow(0 ${Math.round(size * 0.22)}px ${Math.round(size * 0.12)}px rgba(25,12,4,.45))`;
+            wrapper.style.zIndex = 100;
+            const frames = opts.dropped ? [
+                { transform: `translate(${dx}px, ${dy}px) scale(1.12)`, filter: shadowHigh },
+                { offset: 0.75, transform: 'translate(0, 1px) scale(0.96)', filter: shadowLow },
+                { transform: 'translate(0, 0) scale(1)', filter: shadowLow }
+            ] : [
+                { transform: `translate(${dx}px, ${dy}px) scale(1)`, filter: shadowLow },
+                { offset: 0.16, transform: `translate(${dx * 0.94}px, ${dy * 0.94 - lift}px) scale(1.13)`, filter: shadowHigh },
+                { offset: 0.5, transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift * 1.25}px) scale(1.15)`, filter: shadowHigh },
+                { offset: 0.82, transform: `translate(0, ${-lift * 0.45}px) scale(1.08)`, filter: shadowHigh },
+                { offset: 0.92, transform: 'translate(0, 1px) scale(0.965)', filter: shadowLow },
+                { transform: 'translate(0, 0) scale(1)', filter: shadowLow }
+            ];
+            const a = wrapper.animate(frames, { duration, easing: 'cubic-bezier(.35,.1,.25,1)' });
+            a.onfinish = a.oncancel = () => { wrapper.style.zIndex = ''; };
+        }
 
-                if (toSquareEl && pieceWrapper) {
-                    const lastRect = toSquareEl.getBoundingClientRect();
-                    const invertX = firstRect.left - lastRect.left;
-                    const invertY = firstRect.top - lastRect.top;
-
-                    // Đặt quân cờ ở vị trí cũ ngay lập tức (không transition)
-                    pieceWrapper.style.transition = 'none';
-                    pieceWrapper.style.transform = `translate3d(${invertX}px, ${invertY}px, 0) scale(1.08)`;
-                    pieceWrapper.getBoundingClientRect(); // Force style recalc
-
-                    // Kích hoạt trượt về vị trí đích ở khung hình kế tiếp
-                    requestAnimationFrame(() => {
-                        pieceWrapper.classList.add('flip-gliding');
-                        pieceWrapper.style.transition = '';
-                        pieceWrapper.style.transform = 'translate3d(0, 0, 0) scale(1)';
-
-                        const cleanup = () => {
-                            pieceWrapper.classList.remove('flip-gliding');
-                            pieceWrapper.style.transform = '';
-                        };
-                        pieceWrapper.addEventListener('transitionend', cleanup, { once: true });
-                        setTimeout(cleanup, 250);
-                    });
+        function runMoveAnimation(boardEl, anim) {
+            const toEl = boardEl.querySelector(`[data-square="${anim.toSquare}"]`);
+            const wrapper = toEl && toEl.querySelector('.piece-wrapper');
+            if (!wrapper) return;
+            // Quân bị ăn: vẫn đứng đó cho tới khi quân kia hạ xuống, rồi mờ dần và thu nhỏ
+            if (anim.captured) {
+                const capEl = boardEl.querySelector(`[data-square="${anim.captured.square}"]`);
+                if (capEl && capEl.animate) {
+                    const ghost = document.createElement('div');
+                    ghost.className = 'piece-wrapper captured-ghost';
+                    ghost.innerHTML = anim.captured.html;
+                    capEl.appendChild(ghost);
+                    const g = ghost.animate([
+                        { opacity: 1, transform: 'scale(1)' },
+                        { offset: 0.72, opacity: 1, transform: 'scale(1)' },
+                        { opacity: 0, transform: 'scale(0.55) rotate(-12deg)' }
+                    ], { duration: anim.duration + 160, easing: 'ease-in' });
+                    g.onfinish = g.oncancel = () => ghost.remove();
                 }
             }
+            animatePieceTo(wrapper, anim.firstRect, anim.duration, anim);
+            if (anim.rook) {
+                const rEl = boardEl.querySelector(`[data-square="${anim.rook.toSquare}"] .piece-wrapper`);
+                if (rEl) setTimeout(() => animatePieceTo(rEl, anim.rook.firstRect, Math.round(anim.duration * 0.8), {}), 0);
+            }
+        }
+
+        /**
+         * KÉO-THẢ QUÂN (chuột & cảm ứng). Bấm-bấm vẫn dùng được như cũ.
+         */
+        const drag = { active: false, from: null, ghost: null, startX: 0, startY: 0, pointerId: null, over: null, suppressClick: 0 };
+
+        function canPickUp(square) {
+            if (reviewGame || isAiThinking || game.game_over()) return false;
+            if (gameMode === 'ai' && game.turn() === aiColor()) return false;
+            if (gameMode === 'online' && !onlineCanMove()) return false;
+            const p = game.get(square);
+            return !!(p && p.color === game.turn());
+        }
+
+        function dragSquareAt(x, y) {
+            const el = document.elementFromPoint(x, y);
+            const sq = el && el.closest && el.closest('#chessboard [data-square]');
+            return sq ? sq.dataset.square : null;
+        }
+
+        function setupDragAndDrop() {
+            const boardEl = document.getElementById('chessboard');
+            boardEl.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                const sqEl = e.target.closest('[data-square]');
+                if (!sqEl || !canPickUp(sqEl.dataset.square)) return;
+                drag.from = sqEl.dataset.square;
+                drag.startX = e.clientX; drag.startY = e.clientY;
+                drag.pointerId = e.pointerId;
+                drag.active = false;
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!drag.from || e.pointerId !== drag.pointerId) return;
+                if (!drag.active) {
+                    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 6) return;
+                    // Bắt đầu kéo: chọn quân, hiện chấm nước đi, nhấc quân theo ngón tay/chuột
+                    drag.active = true;
+                    selectedSquare = drag.from;
+                    legalMoves = game.moves({ square: drag.from, verbose: true });
+                    renderBoard();
+                    const sqEl = boardEl.querySelector(`[data-square="${drag.from}"]`);
+                    const wrap = sqEl && sqEl.querySelector('.piece-wrapper');
+                    const size = sqEl.getBoundingClientRect().width;
+                    drag.ghost = document.createElement('div');
+                    drag.ghost.className = 'drag-ghost';
+                    drag.ghost.style.width = drag.ghost.style.height = (size * 1.18) + 'px';
+                    drag.ghost.innerHTML = wrap ? wrap.innerHTML : '';
+                    document.body.appendChild(drag.ghost);
+                    if (wrap) wrap.style.opacity = '0.25';
+                    drag.size = size;
+                }
+                e.preventDefault();
+                const s = drag.size * 1.18;
+                drag.ghost.style.transform = `translate(${e.clientX - s / 2}px, ${e.clientY - s * 0.62}px)`;
+                const over = dragSquareAt(e.clientX, e.clientY);
+                if (over !== drag.over) {
+                    const prev = drag.over && boardEl.querySelector(`[data-square="${drag.over}"]`);
+                    if (prev) prev.classList.remove('drag-over');
+                    drag.over = over;
+                    const cur = over && boardEl.querySelector(`[data-square="${over}"]`);
+                    if (cur && legalMoves.some(m => m.to === over)) cur.classList.add('drag-over');
+                }
+            }, { passive: false });
+            const finish = (e) => {
+                if (!drag.from || (e && e.pointerId !== drag.pointerId)) return;
+                const wasActive = drag.active, from = drag.from;
+                const target = wasActive && e ? dragSquareAt(e.clientX, e.clientY) : null;
+                const ghost = drag.ghost;
+                drag.from = null; drag.active = false; drag.ghost = null; drag.over = null;
+                if (!wasActive) return; // chỉ là một cú bấm -> để onclick xử lý như cũ
+                drag.suppressClick = Date.now() + 350;
+                const legal = target && legalMoves.some(m => m.to === target);
+                if (legal) {
+                    // Quân hạ xuống từ chỗ thả tay
+                    const r = ghost.getBoundingClientRect();
+                    const sqSize = drag.size;
+                    window.__dropRect = { left: r.left + (r.width - sqSize) / 2, top: r.top + (r.height - sqSize) / 2 };
+                    ghost.remove();
+                    selectedSquare = from;
+                    handleSquareClick(target, true);
+                } else {
+                    // Thả sai chỗ: quân bay về chỗ cũ
+                    const back = boardEl.querySelector(`[data-square="${from}"]`);
+                    const br = back.getBoundingClientRect();
+                    const s = drag.size * 1.18;
+                    const a = ghost.animate ? ghost.animate([
+                        { transform: ghost.style.transform },
+                        { transform: `translate(${br.left + br.width / 2 - s / 2}px, ${br.top + br.height / 2 - s * 0.5}px) scale(0.85)` }
+                    ], { duration: 180, easing: 'ease-out' }) : null;
+                    const done = () => { ghost.remove(); renderBoard(); };
+                    if (a) a.onfinish = done; else done();
+                }
+            };
+            window.addEventListener('pointerup', finish);
+            window.addEventListener('pointercancel', (e) => {
+                if (!drag.from || e.pointerId !== drag.pointerId) return;
+                if (drag.ghost) drag.ghost.remove();
+                drag.from = null; drag.active = false; drag.ghost = null;
+                renderBoard();
+            });
         }
 
         function updateUI() {
@@ -2643,7 +2659,7 @@
             document.getElementById('review-bar').classList.remove('hidden');
             reviewGoto(ply == null ? total : ply);
             document.getElementById('review-bar').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            reviewAnalyzeMissing();
+            if (EVALUATION_ENABLED) reviewAnalyzeMissing();
         }
 
         // Chấm điểm bù những nước chưa có đánh giá (vd. vào phòng online giữa chừng, tải lại trang)
@@ -3077,6 +3093,7 @@
         window.onload = async () => {
             await setLanguage(detectLanguage(), false);
             initEngineWorker();
+            setupDragAndDrop();
             updateSideButtons();
             resetGame(true); // áp dụng bên đã chọn (máy cầm Trắng thì máy đi trước)
             window.__gameReady = true;

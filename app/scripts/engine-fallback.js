@@ -15,8 +15,8 @@
         if (cb) { pending.delete(msg.id); cb(msg.result); }
       }
     };
-    // WORKER_CODE dùng biến toàn cục Chess (đã nạp sẵn ở trang chính).
-    new Function('self', 'importScripts', WORKER_CODE)(fakeSelf, function () {});
+    // Cùng engine như trong Worker (js/engine.js), chạy thẳng trên luồng chính
+    ENGINE_MODULE(fakeSelf);
     local = { self: fakeSelf, pending: pending };
     return local;
   }

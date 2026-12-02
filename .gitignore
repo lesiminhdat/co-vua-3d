@@ -9,3 +9,4 @@ dist-ci/
 # Dự án khác trong cùng thư mục — không đưa lên repo cờ vua
 video-editor/
 app/extension/
+live-studio/
