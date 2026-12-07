@@ -42,6 +42,7 @@
   apply(); // áp dụng ngay khi tải, trước khi vẽ bàn cờ
 
   function render() {
+    if (!document.getElementById('theme-boards')) return;
     document.getElementById('theme-boards').innerHTML = BOARDS.map(b => `
       <button onclick="setBoardTheme('${b.key}')" class="rounded-xl p-1.5 border-2 ${b.key === board ? 'border-amber-400' : 'border-transparent hover:border-neutral-600'}" title="${t('theme.b.' + b.key)}">
         <div class="grid grid-cols-2 rounded-lg overflow-hidden aspect-square">
@@ -62,7 +63,9 @@
 
   window.setBoardTheme = function (k) { board = k; store.set('covua3d-board', k); apply(); render(); };
   window.setPieceTheme = function (k) { pieces = k; store.set('covua3d-pieces', k); apply(); render(); };
-  window.openThemes = function () { document.getElementById('theme-modal').classList.remove('hidden'); render(); };
-  window.closeThemes = function () { document.getElementById('theme-modal').classList.add('hidden'); };
-  window.themesRefresh = function () { const m = document.getElementById('theme-modal'); if (m && !m.classList.contains('hidden')) render(); };
+  // Bảng chọn màu nằm trong trang Cài đặt
+  window.renderThemes = render;
+  window.openThemes = function () { if (window.showView) showView('settings'); };
+  window.closeThemes = function () {};
+  window.themesRefresh = function () { render(); };
 })();

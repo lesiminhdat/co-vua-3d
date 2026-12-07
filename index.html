@@ -15,6 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <!-- Engine cờ Stockfridge (chạy trong Web Worker) -->
+    <script>window.APP_VERSION = '1.5.0';</script>
     <script src="js/engine.js"></script>
     <script src="js/themes.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
@@ -453,6 +454,40 @@
         html[data-board="night"] .square.dark { background: #3d4a5a; color: #7a8796; }
         html[data-board="night"] .board-container { border-color: #1f2731; background-color: #1f2731; }
 
+        /* ===== Khung ứng dụng: điều hướng, trang chủ, cài đặt ===== */
+        @media (max-width: 1023px) { body { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; } }
+        #bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+        .nav-bottom { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 2px 8px; font-size: 11px; font-weight: 700; color: #8a8a8a; min-width: 0; }
+        .nav-bottom i { font-size: 19px; }
+        .nav-bottom span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nav-bottom.nav-active { color: #f59e0b; }
+        .nav-top { padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #a3a3a3; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+        .nav-top:hover { color: #fff; background: #262626; }
+        .nav-top.nav-active { background: #f59e0b; color: #171717; }
+        .home-card { display: flex; align-items: center; gap: 14px; text-align: start; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 18px; padding: 16px; transition: background .15s, transform .15s; }
+        .home-card:hover { background: #262626; transform: translateY(-1px); }
+        .home-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 22px; flex: none; }
+        .home-card-title { display: block; font-weight: 800; font-size: 16px; color: #fff; }
+        .home-card-desc { display: block; font-size: 12.5px; color: #9ca3af; margin-top: 2px; }
+        .home-mini { display: flex; align-items: center; justify-content: center; gap: 8px; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 700; color: #e5e5e5; }
+        .home-mini:hover { background: #262626; }
+        .set-card { background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 16px; padding: 14px 16px; }
+        .set-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #f59e0b; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .set-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; background: #2a2a2a; color: #e5e5e5; font-size: 13px; font-weight: 700; }
+        .set-btn:hover { background: #383838; }
+        .set-btn-primary { background: #f59e0b; color: #171717; }
+        .set-btn-primary:hover { background: #fbbf24; }
+        .set-switch { appearance: none; -webkit-appearance: none; width: 46px; height: 27px; border-radius: 999px; background: #3a3a3a; position: relative; flex: none; cursor: pointer; transition: background .2s; }
+        .set-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+        .set-switch:checked { background: #f59e0b; }
+        .set-switch:checked::after { transform: translateX(19px); }
+        [dir="rtl"] .set-switch:checked::after { transform: translateX(-19px); }
+        [dir="rtl"] .set-switch::after { left: auto; right: 3px; }
+        html.no-coords .coord-rank, html.no-coords .coord-file { display: none; }
+        html.no-hints .move-dot, html.no-hints .capture-ring { display: none; }
+        body.focus-mode #bottom-nav, body.focus-mode #view-home, body.focus-mode #view-settings { display: none !important; }
+        body:not(.focus-mode) { justify-content: flex-start !important; }
+
         /* Kéo-thả quân */
         #chessboard { touch-action: none; }
         .drag-ghost {
@@ -471,12 +506,19 @@
 
         /* Bàn cờ luôn đúng 8×8 ô vuông: không cho hình quân cờ làm "phình" hàng/cột
            (trên Safari iPhone, hàng cao hơn ô làm hàng 1 bị đẩy ra ngoài khung) */
+        /* Safari/iPhone (cả trình duyệt trong Zalo) không chịu tính "height: 100%" bên trong khung tạo bằng
+           aspect-ratio -> lưới cao hơn khung và hàng 1 bị cắt. Vì vậy chính lưới 8×8 tự là hình vuông theo
+           chiều rộng, khung ngoài chỉ ôm lấy lưới; quân cờ cũng tính kích thước theo chiều rộng ô. */
+        .board-container { aspect-ratio: auto !important; height: auto !important; }
         .chess-grid {
+            aspect-ratio: 1 / 1;
+            height: auto !important;
             grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
             grid-template-rows: repeat(8, minmax(0, 1fr)) !important;
         }
-        .chess-grid > .square { min-width: 0; min-height: 0; }
-        .piece-wrapper { max-height: 86%; }
+        .chess-grid > .square { min-width: 0; min-height: 0; overflow: visible; }
+        .chess-grid .piece-wrapper { width: 86%; height: auto !important; max-height: none; aspect-ratio: 1 / 1; }
+        .chess-grid .piece-svg { display: block; width: 100%; height: auto; }
 
         /* Chữ dài (nhiều ngôn ngữ) không được tràn khỏi nút: cho xuống dòng, căn giữa */
         #mode-ai, #mode-pvp, #mode-online, #side-w, #side-b, #side-random {
@@ -545,7 +587,7 @@
 
     <!-- Header -->
     <header id="app-header" class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 px-1 sm:px-2">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="showView('home')">
             <div class="w-11 h-11 flex-none bg-gradient-to-br from-[#f0d9b5] to-[#b58863] rounded-xl flex items-center justify-center text-[#2c180c] text-2xl shadow-lg border border-[#f0d9b5]/40">
                 <i class="fa-solid fa-chess-king"></i>
             </div>
@@ -557,38 +599,55 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
-            <button onclick="downloadStandaloneHTML()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg transition shadow border border-emerald-400/30 flex items-center gap-1.5" title="Tải file index.html để đưa lên mạng miễn phí">
-                <i class="fa-solid fa-download"></i>
-                <span class="hidden sm:inline">Tải file HTML</span>
-            </button>
+        <nav class="hidden lg:flex items-center gap-1 bg-[#1b1b1b] border border-neutral-800 rounded-xl p-1">
+            <button data-nav="home" onclick="showView('home')" class="nav-top"><i class="fa-solid fa-house"></i> <span data-i18n="nav.home">Trang chủ</span></button>
+            <button data-nav="game" onclick="showView('game')" class="nav-top"><i class="fa-solid fa-chess-knight"></i> <span data-i18n="nav.game">Ván cờ</span></button>
+            <button data-nav="learn" onclick="openTutorial()" class="nav-top"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="nav.learn">Học cờ</span></button>
+            <button data-nav="settings" onclick="showView('settings')" class="nav-top"><i class="fa-solid fa-gear"></i> <span data-i18n="nav.settings">Cài đặt</span></button>
+        </nav>
+
+        <div class="flex items-center justify-end gap-1.5 sm:gap-2">
             <button id="account-btn" onclick="openAccount()" class="hidden px-2 py-2 bg-[#222222] hover:bg-[#333333] text-neutral-100 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5 max-w-[160px]">
                 <span id="account-btn-icon" class="w-6 h-6 rounded-full bg-[#333] text-neutral-300 text-xs flex items-center justify-center"><i class="fa-solid fa-user"></i></span>
                 <span id="account-btn-label" class="hidden sm:inline truncate">Đăng nhập</span>
             </button>
-            <button onclick="openThemes()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-pink-300 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5" title="Giao diện" data-i18n-title="theme.btn">
-                <i class="fa-solid fa-palette text-base"></i><span class="hidden lg:inline" data-i18n="theme.btn">Giao diện</span>
-            </button>
-            <button onclick="openTutorial()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-amber-400 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5" title="Hướng dẫn" data-i18n-title="tut.btn">
-                <i class="fa-solid fa-graduation-cap text-base"></i><span class="hidden md:inline" data-i18n="tut.btn">Hướng dẫn</span>
-            </button>
-            <button onclick="openLanguagePicker()" class="px-2.5 py-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700 text-xs font-bold flex items-center gap-1.5 max-w-[150px]" title="Ngôn ngữ" data-i18n-title="hdr.language">
-                <i class="fa-solid fa-language text-base"></i><span id="lang-current" class="hidden sm:inline truncate">Tiếng Việt</span>
-            </button>
-            <button id="btn-sound" onclick="toggleSound()" class="p-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700" title="Bật/Tắt âm thanh" data-i18n-title="hdr.sound">
-                <i id="sound-icon" class="fa-solid fa-volume-high"></i>
-            </button>
-            <button onclick="flipBoard()" class="p-2.5 bg-[#222222] hover:bg-[#333333] text-neutral-200 rounded-lg transition shadow border border-neutral-700" title="Xoay bàn cờ" data-i18n-title="hdr.flip">
-                <i class="fa-solid fa-retweet"></i>
-            </button>
-            <button onclick="toggleFocusMode()" class="px-3 py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg transition shadow text-xs font-extrabold flex items-center gap-1.5" title="Toàn màn hình" data-i18n-title="hdr.fullscreen">
-                <i class="fa-solid fa-expand"></i><span class="hidden sm:inline" data-i18n="hdr.fullscreen">Toàn màn hình</span>
-            </button>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- TRANG CHỦ -->
+    <section id="view-home" class="w-full max-w-3xl">
+        <div class="mb-5">
+            <h2 id="home-hello" class="text-2xl sm:text-3xl font-extrabold text-white">Xin chào!</h2>
+            <p class="text-sm text-neutral-400" data-i18n="home.sub">Hôm nay bạn muốn chơi kiểu nào?</p>
+        </div>
+        <button id="home-continue" onclick="resumeGame()" class="hidden w-full mb-4 text-start bg-gradient-to-r from-amber-500 to-orange-500 text-neutral-900 rounded-2xl p-4 shadow-lg flex items-center gap-4 hover:brightness-110 transition">
+            <span class="w-12 h-12 rounded-xl bg-black/15 flex items-center justify-center text-2xl flex-none"><i class="fa-solid fa-play"></i></span>
+            <span class="min-w-0 flex-1">
+                <span class="block font-extrabold text-lg" data-i18n="home.continue">Tiếp tục ván đang chơi</span>
+                <span id="home-continue-info" class="block text-sm font-semibold opacity-80 truncate"></span>
+            </span>
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="startMode('ai')" class="home-card"><span class="home-icon bg-cyan-600"><i class="fa-solid fa-snowflake"></i></span><span class="min-w-0"><span class="home-card-title" data-i18n="home.ai">Đấu với máy</span><span class="home-card-desc" data-i18n="home.aiDesc">5 cấp độ, từ mới tập tới cao thủ</span></span></button>
+            <button onclick="startMode('pvp')" class="home-card"><span class="home-icon bg-violet-600"><i class="fa-solid fa-user-group"></i></span><span class="min-w-0"><span class="home-card-title" data-i18n="home.pvp">Hai người một máy</span><span class="home-card-desc" data-i18n="home.pvpDesc">Ngồi cạnh nhau, thay phiên đi quân</span></span></button>
+            <button onclick="startMode('online')" class="home-card"><span class="home-icon bg-emerald-600"><i class="fa-solid fa-globe"></i></span><span class="min-w-0"><span class="home-card-title" data-i18n="home.online">Chơi online</span><span class="home-card-desc" data-i18n="home.onlineDesc">Gửi link mời bạn bè, PC hay điện thoại đều được</span></span></button>
+            <button onclick="openTutorial()" class="home-card"><span class="home-icon bg-amber-500"><i class="fa-solid fa-graduation-cap"></i></span><span class="min-w-0"><span class="home-card-title" data-i18n="home.learn">Học chơi cờ</span><span class="home-card-desc" data-i18n="home.learnDesc">Cách đi quân và các khai cuộc nổi tiếng</span></span></button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-3">
+            <button onclick="showView('settings')" class="home-mini"><i class="fa-solid fa-palette text-pink-300"></i> <span data-i18n="theme.btn">Giao diện</span></button>
+            <button onclick="openLanguagePicker()" class="home-mini"><i class="fa-solid fa-language text-sky-300"></i> <span data-i18n="hdr.language">Ngôn ngữ</span></button>
+        </div>
+    </section>
+
+    <!-- CÀI ĐẶT -->
+    <section id="view-settings" class="hidden w-full max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-gear text-neutral-400"></i> <span data-i18n="nav.settings">Cài đặt</span></h2>
+        <div id="settings-dynamic" class="space-y-3"></div>
+    </section>
+
+    <!-- VÁN CỜ -->
+    <main id="view-game" class="hidden w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         <!-- Cột Trái: Thanh Eval + Bàn cờ 3D + Thanh thông tin người chơi -->
         <div id="board-col" class="lg:col-span-7 flex flex-col items-center w-full">
@@ -1218,7 +1277,7 @@
             </div>
 
             <!-- Các nút điều khiển -->
-            <div class="p-3.5 bg-[#161616] border-t border-neutral-800 rounded-b-xl grid grid-cols-3 gap-2">
+            <div class="p-3.5 bg-[#161616] border-t border-neutral-800 rounded-b-xl grid grid-cols-4 gap-2">
                 <button onclick="undoMove()" id="btn-undo" class="py-2.5 px-3 bg-[#2a2a2a] hover:bg-[#383838] disabled:opacity-40 disabled:pointer-events-none text-neutral-200 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition" disabled="">
                     <i class="fa-solid fa-rotate-left"></i> <span data-i18n="ctrl.undo">Đi lại</span>
                 </button>
@@ -1227,6 +1286,9 @@
                 </button>
                 <button onclick="resetGame()" class="py-2.5 px-3 bg-white hover:bg-neutral-200 text-neutral-900 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow">
                     <i class="fa-solid fa-plus"></i> <span data-i18n="ctrl.newGame">Ván mới</span>
+                </button>
+                <button onclick="toggleFocusMode()" class="py-2.5 px-3 bg-amber-500 hover:bg-amber-400 text-neutral-900 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 transition" title="Toàn màn hình" data-i18n-title="hdr.fullscreen">
+                    <i class="fa-solid fa-expand"></i>
                 </button>
             </div>
         </div>
@@ -1305,6 +1367,14 @@
         </div>
     </div>
 
+    <!-- Thanh điều hướng dưới đáy (màn hình nhỏ) -->
+    <nav id="bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-[9000] bg-[#161616]/95 backdrop-blur border-t border-neutral-800 grid grid-cols-4">
+        <button data-nav="home" onclick="showView('home')" class="nav-bottom"><i class="fa-solid fa-house"></i><span data-i18n="nav.home">Trang chủ</span></button>
+        <button data-nav="game" onclick="showView('game')" class="nav-bottom"><i class="fa-solid fa-chess-knight"></i><span data-i18n="nav.game">Ván cờ</span></button>
+        <button data-nav="learn" onclick="openTutorial()" class="nav-bottom"><i class="fa-solid fa-graduation-cap"></i><span data-i18n="nav.learn">Học cờ</span></button>
+        <button data-nav="settings" onclick="showView('settings')" class="nav-bottom"><i class="fa-solid fa-gear"></i><span data-i18n="nav.settings">Cài đặt</span></button>
+    </nav>
+
     <!-- Hướng dẫn chơi: cách đi quân + khai cuộc -->
     <div id="tutorial-modal" class="hidden fixed inset-0 z-[99990] modal-backdrop flex items-center justify-center p-2 sm:p-4" onclick="if (event.target === this) closeTutorial()">
         <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[96vh] flex flex-col overflow-hidden">
@@ -1354,25 +1424,6 @@
                         <p id="tut-op-ideas" class="text-sm text-neutral-300 leading-relaxed"></p>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Giao diện: màu bàn cờ & quân -->
-    <div id="theme-modal" class="hidden fixed inset-0 z-[99990] modal-backdrop flex items-center justify-center p-3" onclick="if (event.target === this) closeThemes()">
-        <div class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-md max-h-[94vh] overflow-y-auto p-4 space-y-4">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-palette text-pink-300 text-lg"></i>
-                <h2 class="font-extrabold text-white flex-1" data-i18n="theme.title">Giao diện bàn cờ</h2>
-                <button onclick="closeThemes()" class="w-9 h-9 rounded-lg hover:bg-white/10 text-neutral-300 text-xl leading-none" data-i18n-title="pwa.close" title="Đóng">&times;</button>
-            </div>
-            <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2" data-i18n="theme.board">Bàn cờ</div>
-                <div id="theme-boards" class="grid grid-cols-3 gap-2"></div>
-            </div>
-            <div>
-                <div class="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2" data-i18n="theme.pieces">Quân cờ</div>
-                <div id="theme-pieces" class="grid grid-cols-3 gap-2"></div>
             </div>
         </div>
     </div>
@@ -1468,6 +1519,7 @@
             if (window.tutorialRefresh) tutorialRefresh();
             if (window.themesRefresh) themesRefresh();
             if (window.accountRefresh) accountRefresh();
+            if (window.settingsRefresh) settingsRefresh();
             closeLanguagePicker();
         }
 
@@ -1638,7 +1690,7 @@
             const gain = ctx.createGain();
             osc.type = type;
             osc.frequency.setValueAtTime(freq, now);
-            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.setValueAtTime(Math.max(0.0001, gainVal * (window.SETTINGS ? SETTINGS.volume : 1)), now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -1821,11 +1873,12 @@
 
             // Chuẩn bị hoạt ảnh: quân đi, Xe khi nhập thành, quân bị ăn (lấy từ bàn cờ cũ trước khi vẽ lại)
             let landingMs = 0;
-            if (firstRect && !reviewGame && toEl) {
+            const animFactor = window.SETTINGS ? SETTINGS.animFactor : 1;
+            if (firstRect && !reviewGame && toEl && animFactor > 0) {
                 const sqSize = toEl.getBoundingClientRect().width || 60;
                 const toRect = toEl.getBoundingClientRect();
                 const dist = Math.hypot(firstRect.left - toRect.left, firstRect.top - toRect.top) / sqSize;
-                const duration = dropRect ? 170 : Math.round(Math.min(560, 260 + dist * 45));
+                const duration = Math.round((dropRect ? 170 : Math.min(560, 260 + dist * 45)) * animFactor);
                 const anim = { toSquare: moveResult.to, firstRect, duration, dropped: !!dropRect, knight: moveResult.piece === 'n' };
                 if (moveResult.flags.includes('k') || moveResult.flags.includes('q')) {
                     const r = moveResult.color === 'w' ? '1' : '8';
@@ -1849,6 +1902,15 @@
                 : (moveResult.flags.includes('k') || moveResult.flags.includes('q')) ? 'castle'
                 : moveResult.captured ? 'capture' : 'move';
             if (landingMs) setTimeout(() => playSound(soundType), landingMs); else playSound(soundType);
+
+            // Sau khi quân hạ xuống: rung nhẹ, tự xoay bàn (2 người), tự lưu ván
+            setTimeout(() => {
+                if (window.SETTINGS && SETTINGS.vibrate && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { try { navigator.vibrate(12); } catch (e) {} }
+                if (window.SETTINGS && SETTINGS.autoFlip && gameMode === 'pvp' && !game.game_over() && !reviewGame && boardOrientation !== game.turn()) {
+                    boardOrientation = game.turn(); updatePlayerLabels(); renderBoard();
+                }
+                if (window.saveCurrentGame) saveCurrentGame();
+            }, landingMs ? Math.round(landingMs / 0.86) + 60 : 0);
 
             // Vẽ lại bàn cờ và kích hoạt FLIP glide mượt mà trên GPU
             updateUI();
@@ -1958,6 +2020,7 @@
             const moveAttempt = legalMoves.find(m => m.to === squareName);
             if (moveAttempt) {
                 if (moveAttempt.flags.includes('p')) {
+                    if (window.SETTINGS && SETTINGS.autoQueen) { executeMoveWithFLIP({ from: moveAttempt.from, to: moveAttempt.to, promotion: 'q' }, true); return; }
                     pendingPromotion = { from: selectedSquare, to: squareName };
                     showPromotionModal(game.turn());
                     return;
@@ -2186,6 +2249,7 @@
             const boardEl = document.getElementById('chessboard');
             boardEl.addEventListener('pointerdown', (e) => {
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
+                if (window.SETTINGS && !SETTINGS.drag) return; // tắt kéo-thả trong Cài đặt
                 const sqEl = e.target.closest('[data-square]');
                 if (!sqEl || !canPickUp(sqEl.dataset.square)) return;
                 drag.from = sqEl.dataset.square;
@@ -2626,6 +2690,8 @@
 
             // Máy cầm Trắng thì máy đi nước đầu tiên
             if (gameMode === 'ai' && game.turn() === aiColor()) setTimeout(makeStockfridgeMove, 500);
+            // Bấm "Ván mới" (không phải đổi chế độ / khởi động) thì bỏ ván đã lưu
+            if (!localOnly && window.clearSavedGame) clearSavedGame();
         }
 
         /**
@@ -3099,6 +3165,7 @@
             window.__gameReady = true;
             // Mở bằng link mời (?room=MÃ) -> tự vào phòng
             const roomParam = new URLSearchParams(location.search).get('room');
+            if (window.showView) showView(roomParam ? 'game' : 'home');
             if (roomParam && /^[A-Z0-9]{6}$/i.test(roomParam)) {
                 setGameMode('online');
                 onlineJoinRoom(roomParam.toUpperCase());
@@ -3108,4 +3175,5 @@
 
 <script src="js/tutorial.js"></script>
 <script src="js/account.js"></script>
+<script src="js/shell.js"></script>
 </body></html>
