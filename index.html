@@ -15,7 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <!-- Engine cờ Stockfridge (chạy trong Web Worker) -->
-    <script>window.APP_VERSION = '1.5.1';</script>
+    <script>window.APP_VERSION = '1.5.2';</script>
     <script src="js/engine.js"></script>
     <script src="js/themes.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
@@ -455,7 +455,7 @@
         html[data-board="night"] .board-container { border-color: #1f2731; background-color: #1f2731; }
 
         /* ===== Khung ứng dụng: điều hướng, trang chủ, cài đặt ===== */
-        @media (max-width: 1023px) { body { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; } }
+        @media (max-width: 1023px) { html body:not(.focus-mode) { padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important; } }
         #bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
         .nav-bottom { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 2px 8px; font-size: 11px; font-weight: 700; color: #8a8a8a; min-width: 0; }
         .nav-bottom i { font-size: 19px; }
