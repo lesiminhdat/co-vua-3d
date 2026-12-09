@@ -15,7 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <!-- Engine cờ Stockfridge (chạy trong Web Worker) -->
-    <script>window.APP_VERSION = '1.5.0';</script>
+    <script>window.APP_VERSION = '1.5.1';</script>
     <script src="js/engine.js"></script>
     <script src="js/themes.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
@@ -485,7 +485,7 @@
         [dir="rtl"] .set-switch::after { left: auto; right: 3px; }
         html.no-coords .coord-rank, html.no-coords .coord-file { display: none; }
         html.no-hints .move-dot, html.no-hints .capture-ring { display: none; }
-        body.focus-mode #bottom-nav, body.focus-mode #view-home, body.focus-mode #view-settings { display: none !important; }
+        body.focus-mode #bottom-nav, body.focus-mode #view-home, body.focus-mode #view-settings, body.focus-mode #board-fs-btn { display: none !important; }
         body:not(.focus-mode) { justify-content: flex-start !important; }
 
         /* Kéo-thả quân */
@@ -1140,7 +1140,13 @@
                         <div id="bottom-captured" class="flex items-center gap-0.5 h-5 text-xs text-neutral-400 mt-0.5"></div>
                     </div>
                 </div>
-                <div id="bottom-score" class="text-xs font-extrabold text-neutral-300 bg-neutral-800 px-2.5 py-1 rounded-md border border-neutral-700"></div>
+                <div class="flex items-center gap-2">
+                    <div id="bottom-score" class="text-xs font-extrabold text-neutral-300 bg-neutral-800 px-2.5 py-1 rounded-md border border-neutral-700"></div>
+                    <!-- Nút toàn màn hình ngay dưới bàn cờ (luôn thấy, không phải cuộn) -->
+                    <button id="board-fs-btn" onclick="toggleFocusMode(true)" class="w-10 h-10 flex-none rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-900 flex items-center justify-center shadow" title="Toàn màn hình" data-i18n-title="hdr.fullscreen">
+                        <i class="fa-solid fa-expand"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Thanh xem lại ván đấu -->
