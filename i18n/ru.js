@@ -1,7 +1,7 @@
 // Русский
 (window.I18N = window.I18N || {})['ru'] = {
-  "app.title": "Шахматы 3D",
-  "app.docTitle": "Шахматы 3D - Stockfridge AI",
+  "app.title": "ChessMate",
+  "app.docTitle": "ChessMate - Stockfridge AI",
   "app.tagline": "Классическая деревянная доска • 3D-фигуры • Играйте с компьютером, друзьями и онлайн",
   "hdr.sound": "Вкл./выкл. звук",
   "hdr.flip": "Перевернуть доску",
@@ -116,10 +116,10 @@
   "ctrl.undo": "Отменить",
   "ctrl.flip": "Перевернуть",
   "ctrl.newGame": "Новая партия",
-  "pwa.install": "Установить Шахматы 3D",
+  "pwa.install": "Установить ChessMate",
   "pwa.installSub": "Работает как приложение, даже офлайн",
   "pwa.installBtn": "Установить",
-  "pwa.iosTitle": "Установить Шахматы 3D на iPhone",
+  "pwa.iosTitle": "Установить ChessMate на iPhone",
   "pwa.iosSafari": "Нажмите {share} <b>Поделиться</b> на нижней панели → выберите <b>На экран «Домой»</b>",
   "pwa.iosOther": "Откройте эту страницу в <b>Safari</b>, затем нажмите {share} <b>Поделиться</b> → <b>На экран «Домой»</b>",
   "pwa.copyLink": "Копировать ссылку",

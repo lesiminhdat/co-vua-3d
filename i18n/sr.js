@@ -1,7 +1,7 @@
 // Српски (ћирилица)
 (window.I18N = window.I18N || {})['sr'] = {
-  "app.title": "Шах 3D",
-  "app.docTitle": "Шах 3D - Stockfridge AI",
+  "app.title": "ChessMate",
+  "app.docTitle": "ChessMate - Stockfridge AI",
   "app.tagline": "Класична дрвена табла • 3D фигуре • Играјте против рачунара, са пријатељима и онлајн",
   "hdr.sound": "Укључи/искључи звук",
   "hdr.flip": "Окрени таблу",
@@ -116,10 +116,10 @@
   "ctrl.undo": "Врати",
   "ctrl.flip": "Окрени",
   "ctrl.newGame": "Нова партија",
-  "pwa.install": "Инсталирај Шах 3D",
+  "pwa.install": "Инсталирај ChessMate",
   "pwa.installSub": "Ради као апликација, и без интернета",
   "pwa.installBtn": "Инсталирај",
-  "pwa.iosTitle": "Инсталирајте Шах 3D на iPhone",
+  "pwa.iosTitle": "Инсталирајте ChessMate на iPhone",
   "pwa.iosSafari": "Додирните {share} <b>Дели</b> у доњој траци → изаберите <b>Додај на почетни екран</b>",
   "pwa.iosOther": "Отворите ову страницу у <b>Safari</b>-ју, затим додирните {share} <b>Дели</b> → <b>Додај на почетни екран</b>",
   "pwa.copyLink": "Копирај линк",

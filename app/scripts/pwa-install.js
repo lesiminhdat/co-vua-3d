@@ -65,7 +65,7 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    showBanner('<b>' + T('pwa.install', 'Cài Cờ Vua 3D') + '</b><br><span style="color:#d1d5db">' + T('pwa.installSub', 'Chơi như app, không cần mạng') + '</span>', T('pwa.installBtn', 'Cài đặt'), function () {
+    showBanner('<b>' + T('pwa.install', 'Cài ChessMate') + '</b><br><span style="color:#d1d5db">' + T('pwa.installSub', 'Chơi như app, không cần mạng') + '</span>', T('pwa.installBtn', 'Cài đặt'), function () {
       deferredPrompt.prompt();
       deferredPrompt.userChoice.finally(function () { deferredPrompt = null; var b = document.getElementById('pwa-banner'); if (b) b.remove(); });
     });
@@ -77,9 +77,9 @@
     if (!isIOS) return;
     var shareIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
     if (isIOSSafari) {
-      showBanner('<b>' + T('pwa.iosTitle', 'Cài Cờ Vua 3D lên iPhone') + '</b><br>' + T('pwa.iosSafari', 'Bấm {share} <b>Chia sẻ</b> ở thanh dưới → chọn <b>Thêm vào MH chính</b>', { share: shareIcon }).replace('{share}', shareIcon));
+      showBanner('<b>' + T('pwa.iosTitle', 'Cài ChessMate lên iPhone') + '</b><br>' + T('pwa.iosSafari', 'Bấm {share} <b>Chia sẻ</b> ở thanh dưới → chọn <b>Thêm vào MH chính</b>', { share: shareIcon }).replace('{share}', shareIcon));
     } else {
-      showBanner('<b>' + T('pwa.iosTitle', 'Cài Cờ Vua 3D lên iPhone') + '</b><br>' + T('pwa.iosOther', 'Mở trang này bằng <b>Safari</b> rồi bấm {share} <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>', { share: shareIcon }).replace('{share}', shareIcon),
+      showBanner('<b>' + T('pwa.iosTitle', 'Cài ChessMate lên iPhone') + '</b><br>' + T('pwa.iosOther', 'Mở trang này bằng <b>Safari</b> rồi bấm {share} <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>', { share: shareIcon }).replace('{share}', shareIcon),
         T('pwa.copyLink', 'Copy link'), function () {
           var url = location.href.split('#')[0];
           (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(

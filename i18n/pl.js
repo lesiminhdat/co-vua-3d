@@ -1,7 +1,7 @@
 // Polski
 (window.I18N = window.I18N || {})['pl'] = {
-  "app.title": "Szachy 3D",
-  "app.docTitle": "Szachy 3D - Stockfridge AI",
+  "app.title": "ChessMate",
+  "app.docTitle": "ChessMate - Stockfridge AI",
   "app.tagline": "Klasyczna drewniana szachownica • Figury 3D • Graj z komputerem, znajomymi i online",
   "hdr.sound": "Włącz/wyłącz dźwięk",
   "hdr.flip": "Obróć szachownicę",
@@ -116,10 +116,10 @@
   "ctrl.undo": "Cofnij",
   "ctrl.flip": "Obróć",
   "ctrl.newGame": "Nowa partia",
-  "pwa.install": "Zainstaluj Szachy 3D",
+  "pwa.install": "Zainstaluj ChessMate",
   "pwa.installSub": "Działa jak aplikacja, także offline",
   "pwa.installBtn": "Zainstaluj",
-  "pwa.iosTitle": "Zainstaluj Szachy 3D na iPhonie",
+  "pwa.iosTitle": "Zainstaluj ChessMate na iPhonie",
   "pwa.iosSafari": "Stuknij {share} <b>Udostępnij</b> na dolnym pasku → wybierz <b>Do ekranu początkowego</b>",
   "pwa.iosOther": "Otwórz tę stronę w <b>Safari</b>, a następnie stuknij {share} <b>Udostępnij</b> → <b>Do ekranu początkowego</b>",
   "pwa.copyLink": "Kopiuj link",

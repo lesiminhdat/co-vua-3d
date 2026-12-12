@@ -92,7 +92,7 @@ fs.cpSync(path.resolve(root, '..', 'i18n'), path.join(www, 'i18n'), { recursive:
 fs.rmSync(path.join(www, 'js'), { recursive: true, force: true });
 fs.cpSync(path.resolve(root, '..', 'js'), path.join(www, 'js'), { recursive: true });
 fs.writeFileSync(path.join(www, 'manifest.webmanifest'), JSON.stringify({
-  name: 'Cờ Vua 3D', short_name: 'Cờ Vua 3D', description: 'Cờ Vua 3D - Stockfridge AI & Đánh Giá Nước Đi',
+  name: 'ChessMate', short_name: 'ChessMate', description: 'ChessMate - Stockfridge AI',
   lang: 'vi', start_url: './', scope: './', display: 'standalone', orientation: 'any',
   background_color: '#171717', theme_color: '#171717',
   icons: [
@@ -108,7 +108,7 @@ rep('<title>', `<link rel="manifest" href="manifest.webmanifest">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Cờ Vua 3D">
+    <meta name="apple-mobile-web-app-title" content="ChessMate">
     <title>`);
 rep('</body>', '<script src="vendor/pwa-install.js"></script>\n</body>');
 if (/https?:\/\/(cdn|fonts)\./.test(html)) console.warn('Cảnh báo: vẫn còn link CDN trong HTML');

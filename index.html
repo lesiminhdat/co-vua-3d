@@ -2,7 +2,7 @@
 <html lang="vi"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cờ Vua 3D - Stockfridge AI</title>
+    <title>ChessMate - Stockfridge AI</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chess.js -->
@@ -15,7 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <!-- Engine cờ Stockfridge (chạy trong Web Worker) -->
-    <script>window.APP_VERSION = '1.5.2';</script>
+    <script>window.APP_VERSION = '1.6.0';</script>
     <script src="js/engine.js"></script>
     <script src="js/themes.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
@@ -471,6 +471,13 @@
         .home-card-desc { display: block; font-size: 12.5px; color: #9ca3af; margin-top: 2px; }
         .home-mini { display: flex; align-items: center; justify-content: center; gap: 8px; background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 14px; padding: 12px; font-size: 13px; font-weight: 700; color: #e5e5e5; }
         .home-mini:hover { background: #262626; }
+        .rank-badge { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 30%; border: 2px solid; box-shadow: 0 2px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12); }
+        .rank-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 800; background: #2a2a2a; color: #e5e5e5; border: 1px solid #3a3a3a; white-space: nowrap; }
+        .rank-btn:hover { background: #333; }
+        .rank-btn-gold { background: linear-gradient(90deg, #f59e0b, #f97316); color: #171717; border-color: transparent; }
+        .rank-level { width: 100%; display: flex; align-items: center; gap: 10px; background: #161616; border: 1px solid #262626; border-radius: 12px; padding: 8px 10px; }
+        .rank-level:hover { border-color: #f59e0b88; }
+        body.focus-mode #rank-banner, body.focus-mode #view-rank { display: none !important; }
         .set-card { background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 16px; padding: 14px 16px; }
         .set-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: #f59e0b; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
         .set-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; background: #2a2a2a; color: #e5e5e5; font-size: 13px; font-weight: 700; }
@@ -489,7 +496,14 @@
         body:not(.focus-mode) { justify-content: flex-start !important; }
 
         /* Kéo-thả quân */
-        #chessboard { touch-action: none; }
+        #chessboard { touch-action: none; contain: layout style; }
+        /* Thanh người chơi cao cố định: điểm số / "máy đang nghĩ" hiện ra không làm bàn cờ giựt */
+        .player-bar { height: 64px; flex: none; }
+        .player-bar [id$="-captured"] { overflow: hidden; white-space: nowrap; }
+        .score-chip { flex: none; min-width: 38px; height: 24px; line-height: 22px; text-align: center; font-size: 12px; font-weight: 800; color: #d4d4d4; background: #262626; border: 1px solid #404040; border-radius: 6px; padding: 0 8px; }
+        .score-chip:empty { visibility: hidden; }
+        /* Quân đang bay: chỉ animate transform (GPU), bóng đổ cố định, không vẽ lại SVG mỗi khung hình */
+        .piece-wrapper.flying { will-change: transform; filter: drop-shadow(0 10px 7px rgba(25,12,4,.42)); z-index: 100; }
         .drag-ghost {
             position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none;
             filter: drop-shadow(0 14px 10px rgba(0,0,0,.45));
@@ -588,12 +602,10 @@
     <!-- Header -->
     <header id="app-header" class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 px-1 sm:px-2">
         <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="showView('home')">
-            <div class="w-11 h-11 flex-none bg-gradient-to-br from-[#f0d9b5] to-[#b58863] rounded-xl flex items-center justify-center text-[#2c180c] text-2xl shadow-lg border border-[#f0d9b5]/40">
-                <i class="fa-solid fa-chess-king"></i>
-            </div>
+            <img src="icon-192.png" alt="" class="w-11 h-11 flex-none rounded-xl shadow-lg border border-white/10">
             <div>
                 <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2 whitespace-nowrap">
-                    <span data-i18n="app.title">Cờ Vua 3D</span> <span class="hidden sm:inline text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Stockfridge Edition</span>
+                    <span data-i18n="app.title">ChessMate</span> <span class="hidden sm:inline text-xs font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Stockfridge Edition</span>
                 </h1>
                 <p class="hidden sm:block text-xs text-neutral-400" data-i18n="app.tagline">Bàn cờ gỗ cổ điển • Quân cờ 3D • Đấu máy, đấu bạn &amp; online</p>
             </div>
@@ -602,6 +614,7 @@
         <nav class="hidden lg:flex items-center gap-1 bg-[#1b1b1b] border border-neutral-800 rounded-xl p-1">
             <button data-nav="home" onclick="showView('home')" class="nav-top"><i class="fa-solid fa-house"></i> <span data-i18n="nav.home">Trang chủ</span></button>
             <button data-nav="game" onclick="showView('game')" class="nav-top"><i class="fa-solid fa-chess-knight"></i> <span data-i18n="nav.game">Ván cờ</span></button>
+            <button data-nav="rank" onclick="showView('rank')" class="nav-top"><i class="fa-solid fa-trophy"></i> <span data-i18n="nav.rank">Xếp hạng</span></button>
             <button data-nav="learn" onclick="openTutorial()" class="nav-top"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="nav.learn">Học cờ</span></button>
             <button data-nav="settings" onclick="showView('settings')" class="nav-top"><i class="fa-solid fa-gear"></i> <span data-i18n="nav.settings">Cài đặt</span></button>
         </nav>
@@ -628,6 +641,14 @@
             </span>
             <i class="fa-solid fa-chevron-right"></i>
         </button>
+        <button onclick="showView('rank')" class="w-full mb-3 text-start rounded-2xl p-4 shadow-lg flex items-center gap-4 hover:brightness-110 transition bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white">
+            <span class="w-12 h-12 rounded-xl bg-black/20 flex items-center justify-center text-2xl flex-none text-amber-300"><i class="fa-solid fa-trophy"></i></span>
+            <span class="min-w-0 flex-1">
+                <span class="block font-extrabold text-lg" data-i18n="home.rank">Đấu Rank</span>
+                <span class="block text-sm font-semibold opacity-85" data-i18n="home.rankDesc">Đấu với máy để leo hạng, tăng Elo</span>
+            </span>
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button onclick="startMode('ai')" class="home-card"><span class="home-icon bg-cyan-600"><i class="fa-solid fa-snowflake"></i></span><span class="min-w-0"><span class="home-card-title" data-i18n="home.ai">Đấu với máy</span><span class="home-card-desc" data-i18n="home.aiDesc">5 cấp độ, từ mới tập tới cao thủ</span></span></button>
             <button onclick="startMode('pvp')" class="home-card"><span class="home-icon bg-violet-600"><i class="fa-solid fa-user-group"></i></span><span class="min-w-0"><span class="home-card-title" data-i18n="home.pvp">Hai người một máy</span><span class="home-card-desc" data-i18n="home.pvpDesc">Ngồi cạnh nhau, thay phiên đi quân</span></span></button>
@@ -641,6 +662,12 @@
     </section>
 
     <!-- CÀI ĐẶT -->
+    <section id="view-rank" class="hidden w-full max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-trophy text-amber-400"></i> <span data-i18n="nav.rank">Xếp hạng</span></h2>
+        <p class="text-sm text-neutral-400 mb-4" data-i18n="rank.sub">Thắng máy để tăng Elo và lên hạng!</p>
+        <div id="rank-dynamic" class="space-y-3"></div>
+    </section>
+
     <section id="view-settings" class="hidden w-full max-w-3xl">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-gear text-neutral-400"></i> <span data-i18n="nav.settings">Cài đặt</span></h2>
         <div id="settings-dynamic" class="space-y-3"></div>
@@ -652,22 +679,25 @@
         <!-- Cột Trái: Thanh Eval + Bàn cờ 3D + Thanh thông tin người chơi -->
         <div id="board-col" class="lg:col-span-7 flex flex-col items-center w-full">
             
+            <!-- Thanh "Đấu Rank" (chỉ hiện khi đang đấu rank) -->
+            <div id="rank-banner" class="hidden w-full max-w-[596px] mb-2 flex items-center gap-3 bg-gradient-to-r from-indigo-950 to-[#1e1e1e] border border-indigo-700/50 rounded-xl px-3 py-2 shadow-md"></div>
+
             <!-- Thanh thông tin đối thủ (Phía trên) -->
-            <div class="w-full max-w-[596px] flex items-center justify-between bg-[#1e1e1e] px-3.5 py-2.5 rounded-t-xl border border-b-0 border-neutral-800 shadow-md">
-                <div class="flex items-center gap-3">
+            <div class="player-bar relative w-full max-w-[596px] flex items-center justify-between gap-2 bg-[#1e1e1e] px-3.5 rounded-t-xl border border-b-0 border-neutral-800 shadow-md">
+                <div class="flex items-center gap-3 min-w-0">
                     <div id="top-avatar" class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-600 to-blue-800 flex items-center justify-center text-white font-bold shadow border border-cyan-400/30"><i class="fa-solid fa-snowflake"></i></div>
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span id="top-name" class="font-bold text-sm text-white">Stockfridge (Level 3)</span>
-                            <span id="top-elo" class="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/60">Elo 1200</span>
-                            <span id="ai-thinking" class="hidden text-xs bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full animate-pulse">
-                                <i class="fa-solid fa-microchip mr-1"></i><span data-i18n="ai.thinkingChip">Đang làm lạnh...</span>
-                            </span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 min-w-0 whitespace-nowrap">
+                            <span id="top-name" class="font-bold text-sm text-white truncate">Stockfridge (Level 3)</span>
+                            <span id="top-elo" class="flex-none text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700/60">Elo 1200</span>
                         </div>
                         <div id="top-captured" class="flex items-center gap-0.5 h-5 text-xs text-neutral-400 mt-0.5"></div>
                     </div>
                 </div>
-                <div id="top-score" class="text-xs font-extrabold text-neutral-300 bg-neutral-800 px-2.5 py-1 rounded-md border border-neutral-700"></div>
+                <div id="top-score" class="score-chip"></div>
+                <span id="ai-thinking" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs bg-cyan-950 text-cyan-300 px-2 py-1 rounded-full border border-cyan-700/60 animate-pulse whitespace-nowrap">
+                    <i class="fa-solid fa-microchip mr-1"></i><span data-i18n="ai.thinkingChip">Đang làm lạnh...</span>
+                </span>
             </div>
 
             <!-- Khu vực Bàn cờ 3D & Thanh Evaluation -->
@@ -1116,6 +1146,7 @@
                                 </div>
                                 <h2 id="gameover-title" class="text-xl font-extrabold text-white mb-1">Chiếu Hết!</h2>
                                 <p id="gameover-desc" class="text-sm text-neutral-400 mb-5">Quân Trắng giành chiến thắng</p>
+                                <div id="gameover-rank" class="hidden -mt-2 mb-4 bg-[#161616] border border-neutral-800 rounded-xl p-3"></div>
                                 <button onclick="startReview(1)" class="w-full mb-2 py-2.5 bg-amber-500 hover:bg-amber-400 text-neutral-900 font-extrabold rounded-lg transition shadow-lg flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-clock-rotate-left"></i> <span data-i18n="over.review">Xem lại ván đấu</span>
                                 </button>
@@ -1129,19 +1160,19 @@
             </div>
 
             <!-- Thanh thông tin người chơi (Phía dưới) -->
-            <div class="w-full max-w-[596px] flex items-center justify-between bg-[#1e1e1e] px-3.5 py-2.5 rounded-b-xl border border-t-0 border-neutral-800 shadow-md">
-                <div class="flex items-center gap-3">
+            <div class="player-bar w-full max-w-[596px] flex items-center justify-between gap-2 bg-[#1e1e1e] px-3.5 rounded-b-xl border border-t-0 border-neutral-800 shadow-md">
+                <div class="flex items-center gap-3 min-w-0">
                     <div id="bottom-avatar" class="w-9 h-9 rounded-lg bg-white text-neutral-900 flex items-center justify-center font-bold shadow"><i class="fa-solid fa-user"></i></div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span id="bottom-name" class="font-bold text-sm text-white">Bạn (Trắng)</span>
-                            <span id="bottom-elo" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">Người chơi</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 min-w-0 whitespace-nowrap">
+                            <span id="bottom-name" class="font-bold text-sm text-white truncate">Bạn (Trắng)</span>
+                            <span id="bottom-elo" class="flex-none text-[11px] font-semibold px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">Người chơi</span>
                         </div>
                         <div id="bottom-captured" class="flex items-center gap-0.5 h-5 text-xs text-neutral-400 mt-0.5"></div>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <div id="bottom-score" class="text-xs font-extrabold text-neutral-300 bg-neutral-800 px-2.5 py-1 rounded-md border border-neutral-700"></div>
+                <div class="flex flex-none items-center gap-2">
+                    <div id="bottom-score" class="score-chip"></div>
                     <!-- Nút toàn màn hình ngay dưới bàn cờ (luôn thấy, không phải cuộn) -->
                     <button id="board-fs-btn" onclick="toggleFocusMode(true)" class="w-10 h-10 flex-none rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-900 flex items-center justify-center shadow" title="Toàn màn hình" data-i18n-title="hdr.fullscreen">
                         <i class="fa-solid fa-expand"></i>
@@ -1184,7 +1215,7 @@
             <div class="p-4 border-b border-neutral-800 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-neutral-400" data-i18n="mode.title">Chế độ thi đấu</span>
-                    <span id="turn-indicator" class="text-xs font-extrabold px-3 py-1 rounded-md bg-white text-neutral-900 shadow">Lượt Trắng đi</span>
+                    <span id="turn-indicator" class="h-7 inline-flex items-center whitespace-nowrap text-xs font-extrabold px-3 rounded-md bg-white text-neutral-900 shadow">Lượt Trắng đi</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
@@ -1304,8 +1335,8 @@
     <div id="auth-modal" class="hidden fixed inset-0 z-[99995] modal-backdrop flex items-center justify-center p-4">
         <form onsubmit="authSubmit(event)" class="bg-[#1e1e1e] border border-neutral-700 rounded-2xl shadow-2xl w-full max-w-sm p-5 space-y-3 max-h-[96vh] overflow-y-auto">
             <div class="text-center">
-                <div class="w-14 h-14 mx-auto mb-2 bg-gradient-to-br from-[#f0d9b5] to-[#b58863] rounded-2xl flex items-center justify-center text-[#2c180c] text-3xl shadow-lg"><i class="fa-solid fa-chess-king"></i></div>
-                <h2 class="text-lg font-extrabold text-white" data-i18n="acct.welcome">Chào mừng đến Cờ Vua 3D!</h2>
+                <img src="icon-192.png" alt="" class="w-14 h-14 mx-auto mb-2 rounded-2xl shadow-lg">
+                <h2 class="text-lg font-extrabold text-white" data-i18n="acct.welcome">Chào mừng đến ChessMate!</h2>
                 <p class="text-xs text-neutral-400" data-i18n="acct.welcomeSub">Đăng nhập để lưu thành tích và hiện tên khi chơi online.</p>
             </div>
             <div class="flex gap-2">
@@ -1374,9 +1405,10 @@
     </div>
 
     <!-- Thanh điều hướng dưới đáy (màn hình nhỏ) -->
-    <nav id="bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-[9000] bg-[#161616]/95 backdrop-blur border-t border-neutral-800 grid grid-cols-4">
+    <nav id="bottom-nav" class="lg:hidden fixed bottom-0 inset-x-0 z-[9000] bg-[#161616]/95 backdrop-blur border-t border-neutral-800 grid grid-cols-5">
         <button data-nav="home" onclick="showView('home')" class="nav-bottom"><i class="fa-solid fa-house"></i><span data-i18n="nav.home">Trang chủ</span></button>
         <button data-nav="game" onclick="showView('game')" class="nav-bottom"><i class="fa-solid fa-chess-knight"></i><span data-i18n="nav.game">Ván cờ</span></button>
+        <button data-nav="rank" onclick="showView('rank')" class="nav-bottom"><i class="fa-solid fa-trophy"></i><span data-i18n="nav.rank">Xếp hạng</span></button>
         <button data-nav="learn" onclick="openTutorial()" class="nav-bottom"><i class="fa-solid fa-graduation-cap"></i><span data-i18n="nav.learn">Học cờ</span></button>
         <button data-nav="settings" onclick="showView('settings')" class="nav-bottom"><i class="fa-solid fa-gear"></i><span data-i18n="nav.settings">Cài đặt</span></button>
     </nav>
@@ -1526,6 +1558,7 @@
             if (window.themesRefresh) themesRefresh();
             if (window.accountRefresh) accountRefresh();
             if (window.settingsRefresh) settingsRefresh();
+            if (window.rankRefresh) rankRefresh();
             closeLanguagePicker();
         }
 
@@ -2186,23 +2219,22 @@
             const size = lastRect.width || 60;
             if (!wrapper.animate) return;
             const lift = opts.dropped ? size * 0.04 : size * (opts.knight ? 0.34 : 0.16);
-            const shadowLow = 'drop-shadow(0 4px 3px rgba(25,12,4,.55))';
-            const shadowHigh = `drop-shadow(0 ${Math.round(size * 0.22)}px ${Math.round(size * 0.12)}px rgba(25,12,4,.45))`;
-            wrapper.style.zIndex = 100;
+            wrapper.classList.add('flying');
+            const T = (x, y, k) => `translate3d(${x}px, ${y}px, 0) scale(${k})`;
             const frames = opts.dropped ? [
-                { transform: `translate(${dx}px, ${dy}px) scale(1.12)`, filter: shadowHigh },
-                { offset: 0.75, transform: 'translate(0, 1px) scale(0.96)', filter: shadowLow },
-                { transform: 'translate(0, 0) scale(1)', filter: shadowLow }
+                { transform: T(dx, dy, 1.12) },
+                { offset: 0.75, transform: T(0, 1, 0.96) },
+                { transform: T(0, 0, 1) }
             ] : [
-                { transform: `translate(${dx}px, ${dy}px) scale(1)`, filter: shadowLow },
-                { offset: 0.16, transform: `translate(${dx * 0.94}px, ${dy * 0.94 - lift}px) scale(1.13)`, filter: shadowHigh },
-                { offset: 0.5, transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift * 1.25}px) scale(1.15)`, filter: shadowHigh },
-                { offset: 0.82, transform: `translate(0, ${-lift * 0.45}px) scale(1.08)`, filter: shadowHigh },
-                { offset: 0.92, transform: 'translate(0, 1px) scale(0.965)', filter: shadowLow },
-                { transform: 'translate(0, 0) scale(1)', filter: shadowLow }
+                { transform: T(dx, dy, 1) },
+                { offset: 0.16, transform: T(dx * 0.94, dy * 0.94 - lift, 1.13) },
+                { offset: 0.5, transform: T(dx * 0.5, dy * 0.5 - lift * 1.25, 1.15) },
+                { offset: 0.82, transform: T(0, -lift * 0.45, 1.08) },
+                { offset: 0.92, transform: T(0, 1, 0.965) },
+                { transform: T(0, 0, 1) }
             ];
             const a = wrapper.animate(frames, { duration, easing: 'cubic-bezier(.35,.1,.25,1)' });
-            a.onfinish = a.oncancel = () => { wrapper.style.zIndex = ''; };
+            a.onfinish = a.oncancel = () => { wrapper.classList.remove('flying'); };
         }
 
         function runMoveAnimation(boardEl, anim) {
@@ -3182,4 +3214,6 @@
 <script src="js/tutorial.js"></script>
 <script src="js/account.js"></script>
 <script src="js/shell.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/rank.js"></script>
 </body></html>

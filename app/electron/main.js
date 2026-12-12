@@ -8,7 +8,7 @@ function createWindow() {
     minWidth: 400,
     minHeight: 600,
     backgroundColor: '#0f172a',
-    title: 'Cờ Vua 3D',
+    title: 'ChessMate',
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false }

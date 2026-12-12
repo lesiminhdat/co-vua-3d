@@ -1,6 +1,6 @@
 (window.I18N = window.I18N || {})['zu'] = {
-  "app.title": "I-Chess 3D",
-  "app.docTitle": "I-Chess 3D - Stockfridge AI",
+  "app.title": "ChessMate",
+  "app.docTitle": "ChessMate - Stockfridge AI",
   "app.tagline": "Ibhodi lokhuni lakudala • Izingcezu ze-3D • Dlala nekhompyutha, abangane noku-inthanethi",
   "hdr.sound": "Vula/vala umsindo",
   "hdr.flip": "Phendula ibhodi",

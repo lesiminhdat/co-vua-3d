@@ -10,6 +10,7 @@
   // ---------- Cài đặt ----------
   const DEFAULTS = {
     sound: true, volume: 0.8,
+    music: true, musicVol: 0.5,   // nhạc nền ở các trang menu
     coords: true, hints: true, drag: true, autoQueen: false,
     anim: 'normal',        // normal | fast | off
     autoFlip: false,       // 2 người: tự xoay bàn theo bên tới lượt
@@ -22,6 +23,8 @@
 
   window.SETTINGS = {
     get volume() { return S.volume; },
+    get music() { return S.music; },
+    get musicVol() { return S.musicVol; },
     get animFactor() { return ANIM_FACTOR[S.anim] ?? 1; },
     get drag() { return S.drag; },
     get autoQueen() { return S.autoQueen; },
@@ -42,6 +45,7 @@
     applySettings();
     if (key === 'saveGame' && !value) store.del('covua3d-saved');
     renderSettings();
+    if (window.MUSIC) MUSIC.update();
   };
 
   // Nút loa cũ (nếu còn ở đâu đó) dùng chung cài đặt
@@ -58,7 +62,7 @@
   let currentView = 'home';
   window.showView = function (v) {
     currentView = v;
-    ['home', 'game', 'settings'].forEach(name => {
+    ['home', 'game', 'rank', 'settings'].forEach(name => {
       const el = document.getElementById('view-' + name);
       if (el) el.classList.toggle('hidden', name !== v);
     });
@@ -69,7 +73,9 @@
     });
     if (v === 'home') renderHome();
     if (v === 'settings') renderSettings();
+    if (v === 'rank' && window.renderRank) renderRank();
     window.scrollTo(0, 0);
+    if (window.MUSIC) MUSIC.update();
   };
   window.currentView = () => currentView;
 
@@ -84,6 +90,7 @@
   window.saveCurrentGame = function () {
     if (!S.saveGame) return;
     if (gameMode !== 'ai' && gameMode !== 'pvp') return;
+    if (window.RANKED && RANKED.active) return; // ván rank không lưu để chơi lại
     const moves = game.history();
     if (!moves.length || game.game_over()) { store.del('covua3d-saved'); return; }
     store.set('covua3d-saved', JSON.stringify({ mode: gameMode, level: aiLevel, side: playerSide, moves, t: Date.now() }));
@@ -186,6 +193,13 @@
           <input type="range" min="0" max="100" value="${Math.round(S.volume * 100)}" class="w-full accent-amber-500"
             oninput="this.previousElementSibling.lastElementChild.textContent = this.value + '%'"
             onchange="setSetting('volume', this.value / 100); if (typeof playSound === 'function') playSound('move')">
+        </div>
+        ${toggle('music', t('set.music'), t('set.musicDesc'))}
+        <div class="py-3 ${S.music ? '' : 'opacity-40 pointer-events-none'}">
+          <div class="flex items-center justify-between text-sm font-semibold text-neutral-100 mb-2"><span>${t('set.musicVol')}</span><span class="text-neutral-400">${Math.round(S.musicVol * 100)}%</span></div>
+          <input type="range" min="0" max="100" value="${Math.round(S.musicVol * 100)}" class="w-full accent-amber-500"
+            oninput="this.previousElementSibling.lastElementChild.textContent = this.value + '%'"
+            onchange="setSetting('musicVol', this.value / 100)">
         </div>
         ${toggle('vibrate', t('set.vibrate'), t('set.vibrateDesc'))}
       </section>

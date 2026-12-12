@@ -1,6 +1,6 @@
 // Tạo tiện ích Chrome / Edge (Manifest V3) từ bản web trong www/.
 // Dùng: node scripts/prepare.mjs && node scripts/build-extension.mjs
-// Kết quả: extension/ (thư mục để "Tải tiện ích đã giải nén") và dist/CoVua3D-chrome-extension-<version>.zip
+// Kết quả: extension/ (thư mục để "Tải tiện ích đã giải nén") và dist/ChessMate-chrome-extension-<version>.zip
 //
 // Game dùng script nhúng & onclick trong HTML, điều mà trang tiện ích thường bị CSP của MV3 chặn.
 // Vì vậy trang game được khai báo là "sandbox" (Chrome cho phép script nhúng ở trang sandbox),
@@ -61,7 +61,7 @@ for (const n of [16, 32, 48, 128]) {
 }
 
 // 4. Nền: bấm icon -> mở (hoặc chuyển tới) tab game
-fs.writeFileSync(path.join(out, 'background.js'), `// Bấm icon tiện ích: mở tab Cờ Vua 3D, nếu đã mở thì chuyển tới tab đó
+fs.writeFileSync(path.join(out, 'background.js'), `// Bấm icon tiện ích: mở tab ChessMate, nếu đã mở thì chuyển tới tab đó
 const GAME_URL = chrome.runtime.getURL('game.html');
 chrome.action.onClicked.addListener(async () => {
   const tabs = await chrome.tabs.query({ url: GAME_URL + '*' });
@@ -78,12 +78,12 @@ chrome.action.onClicked.addListener(async () => {
 const version = pkg.version.split('-')[0];
 const manifest = {
   manifest_version: 3,
-  name: 'Cờ Vua 3D',
-  short_name: 'Cờ Vua 3D',
+  name: 'ChessMate',
+  short_name: 'ChessMate',
   description: 'Chơi cờ vua với máy (5 cấp độ), 2 người hoặc online qua link; chấm điểm và xem lại từng nước đi.',
   version,
   icons: { 16: 'icon-16.png', 32: 'icon-32.png', 48: 'icon-48.png', 128: 'icon-128.png' },
-  action: { default_title: 'Mở Cờ Vua 3D', default_icon: { 16: 'icon-16.png', 32: 'icon-32.png', 48: 'icon-48.png' } },
+  action: { default_title: 'Mở ChessMate', default_icon: { 16: 'icon-16.png', 32: 'icon-32.png', 48: 'icon-48.png' } },
   background: { service_worker: 'background.js' },
   sandbox: { pages: ['game.html'] },
   content_security_policy: {
@@ -124,6 +124,6 @@ const end = Buffer.alloc(22);
 end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(centrals.length / 2, 8); end.writeUInt16LE(centrals.length / 2, 10);
 end.writeUInt32LE(central.length, 12); end.writeUInt32LE(offset, 16);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
-const zipPath = path.join(root, 'dist', `CoVua3D-chrome-extension-${version}.zip`);
+const zipPath = path.join(root, 'dist', `ChessMate-chrome-extension-${version}.zip`);
 fs.writeFileSync(zipPath, Buffer.concat([...locals, central, end]));
 console.log(`extension/ ready (${centrals.length / 2} files) -> ${path.relative(root, zipPath)}`);

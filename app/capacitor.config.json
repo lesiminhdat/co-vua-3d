@@ -1,6 +1,6 @@
 {
   "appId": "vn.covua3d.app",
-  "appName": "Cờ Vua 3D",
+  "appName": "ChessMate",
   "webDir": "www",
   "backgroundColor": "#171717",
   "android": { "allowMixedContent": false },

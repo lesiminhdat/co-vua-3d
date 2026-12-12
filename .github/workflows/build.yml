@@ -25,13 +25,13 @@ jobs:
       - name: Build APK
         working-directory: app/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk CoVua3D.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk ChessMate.apk
       - uses: actions/upload-artifact@v4
-        with: { name: CoVua3D-android-apk, path: app/CoVua3D.apk }
+        with: { name: ChessMate-android-apk, path: app/ChessMate.apk }
       - name: Tiện ích Chrome / Edge
         run: node scripts/build-extension.mjs
       - uses: actions/upload-artifact@v4
-        with: { name: CoVua3D-chrome-extension, path: app/dist/CoVua3D-chrome-extension-*.zip }
+        with: { name: ChessMate-chrome-extension, path: app/dist/ChessMate-chrome-extension-*.zip }
 
   ios:
     name: iOS (IPA chưa ký)
@@ -56,9 +56,9 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qr CoVua3D-unsigned.ipa Payload
+          zip -qr ChessMate-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: CoVua3D-ios-ipa, path: app/CoVua3D-unsigned.ipa }
+        with: { name: ChessMate-ios-ipa, path: app/ChessMate-unsigned.ipa }
 
   desktop:
     name: Desktop (${{ matrix.os }})
@@ -76,7 +76,7 @@ jobs:
         run: npx electron-builder ${{ runner.os == 'Windows' && '--win' || '--mac' }} --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: CoVua3D-desktop-${{ runner.os }}
+          name: ChessMate-desktop-${{ runner.os }}
           path: |
             app/dist/*.exe
             app/dist/*.dmg

@@ -264,6 +264,7 @@
     acc.auth.onAuthStateChanged(async (user) => {
       acc.user = user;
       if (user) await loadProfile(); else acc.profile = null;
+      if (user && window.rankOnProfile) window.rankOnProfile(acc.profile);
       updateHeader();
       if (typeof updatePlayerLabels === 'function' && window.__gameReady) updatePlayerLabels();
       if (first) {
