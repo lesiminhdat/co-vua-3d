@@ -352,5 +352,8 @@
   "rank.tier.master": "Master",
   "rank.tier.gm": "Grandmaster",
   "rank.tier.sgm": "Super Grandmaster",
-  "rank.tier.king": "Chess King"
+  "rank.tier.king": "Chess King",
+  "tut.op.alien.name": "Alien Gambit (Caro-Kann)",
+  "tut.op.alien.desc": "A wild Caro-Kann sideline made famous by the streamer Witty_Alien. White jumps the knight to g5 and then sacrifices it on f7 to drag Black's king into the open.",
+  "tut.op.alien.ideas": "Give a knight for the f7 pawn and Black's castling rights, then attack fast with Qf3, Bc4/Bd3, castling and Re1. Engines dislike it, but it is very tricky in fast games. As Black, 5...Bf5 instead of h6 is the safest reply."
 };

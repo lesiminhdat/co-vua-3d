@@ -1,7 +1,7 @@
 {
   "name": "co-vua-3d",
   "productName": "ChessMate",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "ChessMate - Stockfridge AI",
   "author": "ChessMate",
   "main": "electron/main.js",

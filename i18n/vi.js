@@ -352,5 +352,8 @@
   "rank.tier.master": "Kiện tướng",
   "rank.tier.gm": "Đại kiện tướng",
   "rank.tier.sgm": "Siêu đại kiện tướng",
-  "rank.tier.king": "Vua cờ"
+  "rank.tier.king": "Vua cờ",
+  "tut.op.alien.name": "Alien Gambit (Caro-Kann)",
+  "tut.op.alien.desc": "Một nhánh \"liều\" của Caro-Kann, nổi tiếng nhờ streamer Witty_Alien. Trắng đưa Mã nhảy g5 rồi hy sinh luôn Mã ở f7 để kéo Vua Đen ra giữa bàn.",
+  "tut.op.alien.ideas": "Đổi Mã lấy Tốt f7 và quyền nhập thành của Đen, rồi tấn công dồn dập bằng Qf3, Bc4/Bd3, nhập thành và Xe e1. Máy đánh giá thấp nhưng rất hiểm ở cờ nhanh. Nếu cầm Đen, đáp 5...Bf5 thay vì h6 là an toàn nhất."
 };
