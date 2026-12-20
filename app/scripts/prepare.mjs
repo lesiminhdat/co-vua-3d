@@ -126,7 +126,8 @@ const CACHE = ${JSON.stringify(cacheName)};
 // Chỉ lưu sẵn tiếng Việt / tiếng Anh; ngôn ngữ khác được lưu khi người dùng chọn (xem fetch bên dưới)
 const FILES = ${JSON.stringify(['./', ...files.filter(f => !f.startsWith('i18n/') || ['i18n/vi.js', 'i18n/en.js', 'i18n/languages.js'].includes(f))], null, 1)};
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' = luôn lấy file mới từ máy chủ, không lấy bản cũ trong bộ nhớ tạm của trình duyệt (GitHub Pages giữ 10 phút)
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
