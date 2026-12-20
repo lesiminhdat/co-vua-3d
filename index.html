@@ -478,6 +478,11 @@
         .rank-level { width: 100%; display: flex; align-items: center; gap: 10px; background: #161616; border: 1px solid #262626; border-radius: 12px; padding: 8px 10px; }
         .rank-level:hover { border-color: #f59e0b88; }
         body.focus-mode #rank-banner, body.focus-mode #view-rank { display: none !important; }
+        /* Trang phục Noel cho quân (mở ở 1500 Elo) */
+        .piece-svg .outfit-santa { display: none; }
+        html.outfit-santa .piece-svg .outfit-santa, .outfit-preview .piece-svg .outfit-santa { display: inline; }
+        .outfit-preview .piece-svg, .outfit-off .piece-svg { width: 100%; height: 100%; }
+        .outfit-off .piece-svg .outfit-santa { display: none !important; }
         /* Lễ trao giải Vua cờ */
         #ceremony { position: fixed; inset: 0; z-index: 100000; background: #05040f; opacity: 0; transition: opacity .45s; overflow: hidden; }
         #ceremony.show { opacity: 1; }
@@ -3246,4 +3251,5 @@
     <script src="js/rank.js"></script>
     <script src="js/xmas.js"></script>
     <script src="js/ceremony.js"></script>
+    <script src="js/outfit.js"></script>
 </body></html>

@@ -85,9 +85,11 @@
     const king = r.peak >= 2000 && !window['__kingWas_' + kind];
     if (r.peak >= 2000) window['__kingWas_' + kind] = true;
     if (r.peak >= 1400) window.__xmasSkinWasUnlocked = true;
+    const unlockSanta = kind === 'ai' && r.peak >= 1500 && !window.__santaOutfitWasUnlocked;
+    if (r.peak >= 1500) window.__santaOutfitWasUnlocked = true;
     save();
     const rankAfter = rankInfo(r.elo).label;
-    return { king, unlockXmas, before, after: r.elo, d: r.elo - before, rankBefore, rankAfter, up: rankAfter !== rankBefore && r.elo > before, down: rankAfter !== rankBefore && r.elo < before };
+    return { king, unlockXmas, unlockSanta, before, after: r.elo, d: r.elo - before, rankBefore, rankAfter, up: rankAfter !== rankBefore && r.elo > before, down: rankAfter !== rankBefore && r.elo < before };
   }
   const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
 
@@ -114,7 +116,7 @@
     clearLive();
     RG.result = applyResult(RG.kind, RG.oppElo, score);
     RG.result.score = score; RG.result.reason = reasonKey;
-    if (RG.result.unlockXmas && window.themesRefresh) themesRefresh();
+    if ((RG.result.unlockXmas || RG.result.unlockSanta) && window.themesRefresh) themesRefresh();
     // Lần đầu đạt Vua cờ: lễ trao giải
     if (RG.result.king && window.playKingCeremony) { const elo = RG.result.after; setTimeout(() => playKingCeremony({ elo }), 1500); }
     renderBanner();
@@ -132,6 +134,7 @@
     if (res.score === 1 && winMult() > 1) html += `<div class="mt-2 text-xs font-extrabold text-red-300">🎄 ${t('xmas.bonusApplied')}</div>`;
     if (res.up) html += `<div class="mt-2 text-sm font-extrabold text-amber-300"><i class="fa-solid fa-arrow-trend-up"></i> ${t('rank.promoted', { rank: res.rankAfter })}</div>`;
     if (res.unlockXmas) html += `<div class="mt-2 text-sm font-extrabold text-emerald-300">🎁 ${t('xmas.skinUnlocked')}</div>`;
+    if (res.unlockSanta) html += `<div class="mt-2 text-sm font-extrabold text-rose-300">🎅 ${t('outfit.unlocked')}</div>`;
     if (res.down) html += `<div class="mt-2 text-xs font-bold text-red-300">${t('rank.demoted', { rank: res.rankAfter })}</div>`;
     return html;
   }
