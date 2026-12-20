@@ -355,5 +355,14 @@
   "rank.tier.king": "Chess King",
   "tut.op.alien.name": "Alien Gambit (Caro-Kann)",
   "tut.op.alien.desc": "A wild Caro-Kann sideline made famous by the streamer Witty_Alien. White jumps the knight to g5 and then sacrifices it on f7 to drag Black's king into the open.",
-  "tut.op.alien.ideas": "Give a knight for the f7 pawn and Black's castling rights, then attack fast with Qf3, Bc4/Bd3, castling and Re1. Engines dislike it, but it is very tricky in fast games. As Black, 5...Bf5 instead of h6 is the safest reply."
+  "tut.op.alien.ideas": "Give a knight for the f7 pawn and Black's castling rights, then attack fast with Qf3, Bc4/Bd3, castling and Re1. Engines dislike it, but it is very tricky in fast games. As Black, 5...Bf5 instead of h6 is the safest reply.",
+  "xmas.title": "Merry Christmas! 🎅",
+  "xmas.desc": "A thank-you to our players: until Jan 6, ranked wins give x2 Elo!",
+  "xmas.cta": "Play ranked for x2 Elo",
+  "xmas.rankTitle": "Christmas event: x2 Elo for wins",
+  "xmas.rankDesc": "Every ranked win gives double Elo until Jan 6. Reach Master to unlock the Christmas piece set!",
+  "xmas.bonusApplied": "Christmas bonus: win Elo x2",
+  "xmas.skinUnlocked": "Christmas piece set unlocked! Go to Settings → Appearance to use it.",
+  "xmas.skinLocked": "Reach Master (1400 Elo) in Ranked vs computer to unlock the Christmas piece set.",
+  "theme.p.xmas": "Christmas"
 };

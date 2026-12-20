@@ -128,9 +128,73 @@
     });
     barIndex++;
   }
+  // ---------- Nhạc Giáng sinh (bài dân gian, đã hết bản quyền): Jingle Bells & We Wish You a Merry Christmas ----------
+  // Mỗi nốt: [phách bắt đầu, nốt MIDI, số phách]
+  function seq(list) { let b = 0; return list.map(([n, d]) => { const ev = [b, n, d]; b += d; return ev; }); }
+  const E = 76, F = 77, G = 79, C = 72, D = 74, C6 = 84;
+  const JINGLE_LINE_A = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5]];
+  const JINGLE = {
+    bpm: 132, beatsPerBar: 4, sleigh: true,
+    melody: seq([...JINGLE_LINE_A, [E,1],[D,1],[D,1],[E,1],[D,2],[G,2], ...JINGLE_LINE_A, [G,1],[G,1],[F,1],[D,1],[C,4]]),
+    chords: [[48,[64,67,72]],[48,[64,67,72]],[48,[64,67,72]],[48,[64,67,72]],[41,[65,69,72]],[48,[64,67,72]],[50,[66,69,72]],[43,[65,67,71]],
+             [48,[64,67,72]],[48,[64,67,72]],[48,[64,67,72]],[48,[64,67,72]],[41,[65,69,72]],[48,[64,67,72]],[43,[65,67,71]],[48,[64,67,72]]]
+  };
+  const g4 = 67, a4 = 69, b4 = 71, c5 = 72, d4 = 62, d5 = 74, e4 = 64, e5 = 76, fs4 = 66;
+  const WISH = {
+    bpm: 150, beatsPerBar: 3, pickup: 1,
+    melody: seq([[d4+12,1],[g4+12,1],[g4+12,.5],[a4+12,.5],[g4+12,.5],[fs4+12,.5],[e4+12,1],[e4+12,1],[e4+12,1],[a4+12,1],[a4+12,.5],[b4+12,.5],[a4+12,.5],[g4+12,.5],[fs4+12,1],[d4+12,1],[d4+12,1],
+                 [b4+12,1],[b4+12,.5],[c5+12,.5],[b4+12,.5],[a4+12,.5],[g4+12,1],[e4+12,1],[d4+12,.5],[d4+12,.5],[e4+12,1],[a4+12,1],[fs4+12,1],[g4+12,3]]),
+    chords: [[43,[67,71,74]],[48,[64,67,72]],[45,[64,67,73]],[50,[66,69,74]],[47,[63,66,71]],[40,[64,67,71]],[48,[64,67,72]],[43,[67,71,74]]]
+  };
+  const SONGS = [JINGLE, WISH];
+  let songIdx = 0, songStart = 0, evQueue = [];
+
+  function bellNote(t, note, dur, amp = 0.07) {
+    const f = mid(note);
+    [[1, amp], [2.76, amp * 0.35], [5.4, amp * 0.12]].forEach(([mul, a]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * mul;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(1.6, 0.35 + dur * 0.6) / (mul > 1 ? 2 : 1));
+      o.connect(g); g.connect(musicBus); g.connect(reverb); o.start(t); o.stop(t + 1.8);
+    });
+  }
+  function sleighBell(t, amp = 0.05) {
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'bandpass'; hp.frequency.value = 7500; hp.Q.value = 2.5;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    n.connect(hp); hp.connect(g); g.connect(musicBus); n.start(t); n.stop(t + 0.15);
+  }
+  // Dựng danh sách sự kiện (thời gian tuyệt đối) cho cả bài, rồi phát dần từng đoạn ngắn phía trước
+  function queueSong(start) {
+    const S = SONGS[songIdx % SONGS.length], beat = 60 / S.bpm;
+    const evs = [];
+    S.melody.forEach(([b, n, d]) => evs.push([start + b * beat, () => {}, (t) => { bellNote(t, n, d * beat); epiano(t, n - 12, d * beat * 1.2, 0.025, 0.2); }]));
+    const off = (S.pickup || 0) * beat;
+    S.chords.forEach(([bass, notes], i) => {
+      const bt = start + off + i * S.beatsPerBar * beat;
+      evs.push([bt, 0, (t) => { bassNote(t, bass, S.beatsPerBar * beat * 0.9); notes.forEach((n, k) => epiano(t + k * 0.02, n, S.beatsPerBar * beat * 0.85, 0.035, (k - 1) * 0.3)); }]);
+      if (S.beatsPerBar === 3) for (let k = 1; k < 3; k++) evs.push([bt + k * beat, 0, (t) => notes.forEach(n => epiano(t, n, beat * 0.8, 0.018))]);
+    });
+    const total = off + S.chords.length * S.beatsPerBar * beat;
+    if (S.sleigh) for (let x = 0; x < total; x += beat / 2) evs.push([start + x, 0, (t) => sleighBell(t, x % beat === 0 ? 0.05 : 0.028)]);
+    evs.sort((a, b) => a[0] - b[0]);
+    evQueue = evs;
+    songStart = start + total + beat * 2;  // nghỉ 2 phách rồi sang bài kế
+    songIdx++;
+  }
+  const xmasOn = () => !!(window.XMAS && XMAS.active());
+
   function pump() {
     if (!musicOn || !ctx) return;
-    while (nextBar < ctx.currentTime + 1.2) { scheduleBar(nextBar); nextBar += BAR; }
+    const horizon = ctx.currentTime + 1.2;
+    if (xmasOn()) {
+      if (!evQueue.length && songStart < horizon) queueSong(Math.max(songStart, ctx.currentTime + 0.1));
+      while (evQueue.length && evQueue[0][0] < horizon) { const [t, , fn] = evQueue.shift(); if (t >= ctx.currentTime - 0.05) fn(t); }
+      return;
+    }
+    while (nextBar < horizon) { scheduleBar(nextBar); nextBar += BAR; }
   }
   const targetMusicVol = () => (window.SETTINGS ? SETTINGS.musicVol : 0.5) * 0.9;
 
@@ -139,6 +203,7 @@
     if (!musicOn) {
       musicOn = true;
       nextBar = Math.max(nextBar, ctx.currentTime + 0.1);
+      evQueue = []; songStart = ctx.currentTime + 0.3;
       pump(); timer = setInterval(pump, 300);
     }
     musicBus.gain.cancelScheduledValues(ctx.currentTime);

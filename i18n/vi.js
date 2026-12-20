@@ -355,5 +355,14 @@
   "rank.tier.king": "Vua cờ",
   "tut.op.alien.name": "Alien Gambit (Caro-Kann)",
   "tut.op.alien.desc": "Một nhánh \"liều\" của Caro-Kann, nổi tiếng nhờ streamer Witty_Alien. Trắng đưa Mã nhảy g5 rồi hy sinh luôn Mã ở f7 để kéo Vua Đen ra giữa bàn.",
-  "tut.op.alien.ideas": "Đổi Mã lấy Tốt f7 và quyền nhập thành của Đen, rồi tấn công dồn dập bằng Qf3, Bc4/Bd3, nhập thành và Xe e1. Máy đánh giá thấp nhưng rất hiểm ở cờ nhanh. Nếu cầm Đen, đáp 5...Bf5 thay vì h6 là an toàn nhất."
+  "tut.op.alien.ideas": "Đổi Mã lấy Tốt f7 và quyền nhập thành của Đen, rồi tấn công dồn dập bằng Qf3, Bc4/Bd3, nhập thành và Xe e1. Máy đánh giá thấp nhưng rất hiểm ở cờ nhanh. Nếu cầm Đen, đáp 5...Bf5 thay vì h6 là an toàn nhất.",
+  "xmas.title": "Giáng sinh an lành! 🎅",
+  "xmas.desc": "Tri ân người chơi: từ nay tới hết 6/1, thắng đấu Rank được x2 Elo!",
+  "xmas.cta": "Đấu Rank nhận x2 Elo",
+  "xmas.rankTitle": "Sự kiện Giáng sinh: thắng x2 Elo",
+  "xmas.rankDesc": "Mọi ván Rank thắng được nhân đôi Elo tới hết 6/1. Đạt Kiện tướng để mở bộ quân Giáng sinh!",
+  "xmas.bonusApplied": "Thưởng Giáng sinh: Elo thắng x2",
+  "xmas.skinUnlocked": "Đã mở khóa bộ quân Giáng sinh! Vào Cài đặt → Giao diện để dùng.",
+  "xmas.skinLocked": "Đạt rank Kiện tướng (Elo 1400) ở Đấu Rank với máy để mở khóa bộ quân Giáng sinh.",
+  "theme.p.xmas": "Giáng sinh"
 };

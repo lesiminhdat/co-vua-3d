@@ -47,6 +47,8 @@
   let R = { ai: fresh(), pvp: fresh() };
   try { const s = JSON.parse(store.get('chessmate-rank') || '{}'); if (s.ai) R.ai = Object.assign(fresh(), s.ai); if (s.pvp) R.pvp = Object.assign(fresh(), s.pvp); } catch (e) {}
 
+  window.__xmasSkinWasUnlocked = R.ai.peak >= 1400;
+  window.rankPeak = (kind) => R[kind].peak;
   function userDoc() { const a = window.ACCOUNT; return a && a.user && a.db ? a.db.collection('users').doc(a.user.uid) : null; }
   function save() {
     store.set('chessmate-rank', JSON.stringify(R));
@@ -68,7 +70,9 @@
 
   const kFactor = (r) => r.games < 15 ? 40 : r.elo < 2000 ? 24 : 16;
   const expected = (a, b) => 1 / (1 + Math.pow(10, (b - a) / 400));
-  const deltaFor = (r, opp, score) => Math.round(kFactor(r) * (score - expected(r.elo, opp)));
+  // Sự kiện Giáng sinh: thắng được x2 Elo (thua/hòa tính như thường)
+  const winMult = () => (window.XMAS ? XMAS.eloMultiplier() : 1);
+  const deltaFor = (r, opp, score) => { const d = Math.round(kFactor(r) * (score - expected(r.elo, opp))); return score === 1 ? d * winMult() : d; };
   function applyResult(kind, oppElo, score) {
     const r = R[kind];
     const before = r.elo, rankBefore = rankInfo(before).label;
@@ -76,9 +80,11 @@
     r.elo = Math.max(100, r.elo + d);
     r.games++; if (score === 1) r.w++; else if (score === 0) r.l++; else r.d++;
     r.peak = Math.max(r.peak, r.elo);
+    const unlockXmas = kind === 'ai' && r.peak >= 1400 && !window.__xmasSkinWasUnlocked;
+    if (r.peak >= 1400) window.__xmasSkinWasUnlocked = true;
     save();
     const rankAfter = rankInfo(r.elo).label;
-    return { before, after: r.elo, d: r.elo - before, rankBefore, rankAfter, up: rankAfter !== rankBefore && r.elo > before, down: rankAfter !== rankBefore && r.elo < before };
+    return { unlockXmas, before, after: r.elo, d: r.elo - before, rankBefore, rankAfter, up: rankAfter !== rankBefore && r.elo > before, down: rankAfter !== rankBefore && r.elo < before };
   }
   const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
 
@@ -105,6 +111,7 @@
     clearLive();
     RG.result = applyResult(RG.kind, RG.oppElo, score);
     RG.result.score = score; RG.result.reason = reasonKey;
+    if (RG.result.unlockXmas && window.themesRefresh) themesRefresh();
     renderBanner();
     return RG.result;
   }
@@ -117,7 +124,9 @@
       <div class="flex items-center justify-center gap-3">${badge(res.after, 40)}
         <div class="text-start"><div class="text-sm font-extrabold text-white">${esc(res.rankAfter)}</div>
         <div class="text-sm font-bold"><span class="text-neutral-400">Elo ${res.before} → ${res.after}</span> <span class="${col}">(${sign(res.d)})</span></div></div></div>`;
+    if (res.score === 1 && winMult() > 1) html += `<div class="mt-2 text-xs font-extrabold text-red-300">🎄 ${t('xmas.bonusApplied')}</div>`;
     if (res.up) html += `<div class="mt-2 text-sm font-extrabold text-amber-300"><i class="fa-solid fa-arrow-trend-up"></i> ${t('rank.promoted', { rank: res.rankAfter })}</div>`;
+    if (res.unlockXmas) html += `<div class="mt-2 text-sm font-extrabold text-emerald-300">🎁 ${t('xmas.skinUnlocked')}</div>`;
     if (res.down) html += `<div class="mt-2 text-xs font-bold text-red-300">${t('rank.demoted', { rank: res.rankAfter })}</div>`;
     return html;
   }
@@ -447,8 +456,9 @@
     const search = mm
       ? `<div class="mt-3 bg-[#161616] rounded-xl p-3 flex items-center gap-3"><div id="rank-search-status" class="flex-1 text-sm font-semibold text-emerald-300">${searchStatusHtml()}</div><button onclick="rankCancelSearch()" class="rank-btn">${t('rank.cancel')}</button></div>`
       : `<button onclick="rankFindMatch()" class="mt-3 w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-neutral-900 font-extrabold text-base shadow-lg flex items-center justify-center gap-2 hover:brightness-110"><i class="fa-solid fa-magnifying-glass"></i> ${t('rank.find')}</button>`;
+    const xmasNote = winMult() > 1 ? `<div class="xmas-card"><div class="xmas-lights" aria-hidden="true">${'<i></i>'.repeat(14)}</div><div class="relative flex items-center gap-3"><span class="text-3xl">🎄</span><div><div class="font-extrabold text-white">${t('xmas.rankTitle')}</div><div class="text-sm text-red-100/90 font-semibold">${t('xmas.rankDesc')}</div></div></div></div>` : '';
     const note = window.__rankAbandonNote ? `<div class="set-card !border-red-800/60 text-sm text-red-200"><i class="fa-solid fa-triangle-exclamation"></i> ${t('rank.abandonNote')}</div>` : '';
-    box.innerHTML = `${note}
+    box.innerHTML = `${xmasNote}${note}
       <section class="set-card">
         <h3 class="set-title"><i class="fa-solid fa-robot"></i> ${t('rank.vsAiTitle')}</h3>
         ${rankBlock(R.ai)}
