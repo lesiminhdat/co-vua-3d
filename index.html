@@ -15,7 +15,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
     <script src="js/firebase-config.js"></script>
     <!-- Engine cờ Stockfridge (chạy trong Web Worker) -->
-    <script>window.APP_VERSION = '1.8.0';</script>
+    <script>window.APP_VERSION = '1.8.1';</script>
     <script src="js/engine.js"></script>
     <script src="js/themes.js"></script>
     <!-- Đa ngôn ngữ: danh sách 100 ngôn ngữ + tiếng Việt / tiếng Anh nạp sẵn, các ngôn ngữ khác nạp khi chọn -->
@@ -478,6 +478,34 @@
         .rank-level { width: 100%; display: flex; align-items: center; gap: 10px; background: #161616; border: 1px solid #262626; border-radius: 12px; padding: 8px 10px; }
         .rank-level:hover { border-color: #f59e0b88; }
         body.focus-mode #rank-banner, body.focus-mode #view-rank { display: none !important; }
+        /* Menu dọc bên trái (máy tính) */
+        #side-nav { display: none; }
+        @media (min-width: 1024px) {
+            #side-nav { position: fixed; top: 0; bottom: 0; left: 0; width: 232px; z-index: 9000; display: flex; flex-direction: column; background: #1a1a1a; border-right: 1px solid #262626; padding: 14px 10px 12px; overflow-y: auto; }
+            body:not(.focus-mode) { padding-left: 252px !important; }
+            body:not(.focus-mode) #app-header { display: none !important; }
+            body.focus-mode #side-nav { display: none; }
+        }
+        .sn-logo { display: flex; align-items: center; gap: 10px; padding: 4px 8px 14px; font-size: 22px; font-weight: 900; color: #fff; letter-spacing: -.3px; }
+        .sn-logo img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+        .sn-play { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 0 4px 12px; padding: 12px; border-radius: 12px; font-size: 17px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #84cc16, #4d7c0f); box-shadow: 0 4px 0 #365314, 0 6px 14px rgba(0,0,0,.35); transition: transform .1s, filter .15s; }
+        .sn-play:hover { filter: brightness(1.08); }
+        .sn-play:active { transform: translateY(3px); box-shadow: 0 1px 0 #365314; }
+        .sn-list { display: flex; flex-direction: column; gap: 2px; }
+        .sn-item { position: relative; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 10px; color: #d4d4d4; font-size: 15px; font-weight: 800; text-align: start; transition: background .15s, color .15s; }
+        .sn-item:hover { background: #262626; color: #fff; }
+        .sn-item.nav-active { background: #2b2b2b; color: #fff; }
+        .sn-item.nav-active::before { content: ''; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: #f59e0b; }
+        .sn-ic { width: 32px; height: 32px; flex: none; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #fff; background: var(--c); box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+        .sn-tx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sn-sep { height: 1px; background: #2a2a2a; margin: 8px 6px; }
+        .sn-bottom { margin-top: auto; padding-top: 10px; border-top: 1px solid #2a2a2a; display: flex; align-items: center; gap: 6px; }
+        .sn-account { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; color: #e5e5e5; font-weight: 800; font-size: 14px; }
+        .sn-account:hover, .sn-gear:hover { background: #262626; }
+        .sn-av { width: 32px; height: 32px; flex: none; border-radius: 8px; background: #333; color: #bbb; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .sn-av > * { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .sn-gear { width: 40px; height: 40px; flex: none; border-radius: 10px; color: #a3a3a3; font-size: 18px; }
+        .sn-gear.nav-active { color: #f59e0b; }
         /* Trang phục Noel cho quân (mở ở 1500 Elo) */
         .piece-svg .outfit-santa { display: none; }
         html.outfit-santa .piece-svg .outfit-santa, .outfit-preview .piece-svg .outfit-santa { display: inline; }
@@ -1577,6 +1605,7 @@
             if (window.settingsRefresh) settingsRefresh();
             if (window.rankRefresh) rankRefresh();
             if (window.xmasRefresh) xmasRefresh();
+            if (window.sideNavRefresh) sideNavRefresh();
             closeLanguagePicker();
         }
 
@@ -3236,4 +3265,5 @@
     <script src="js/rank.js"></script>
     <script src="js/xmas.js"></script>
     <script src="js/outfit.js"></script>
+    <script src="js/sidenav.js"></script>
 </body></html>

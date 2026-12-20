@@ -367,5 +367,6 @@
   "theme.p.xmas": "Christmas",
   "outfit.title": "Piece outfit",
   "outfit.none": "None",
-  "outfit.santa": "Santa outfit"
+  "outfit.santa": "Santa outfit",
+  "sn.play": "Play now"
 };

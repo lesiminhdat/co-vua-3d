@@ -367,5 +367,6 @@
   "theme.p.xmas": "Giáng sinh",
   "outfit.title": "Trang phục quân cờ",
   "outfit.none": "Không mặc",
-  "outfit.santa": "Đồ Noel"
+  "outfit.santa": "Đồ Noel",
+  "sn.play": "Chơi ngay"
 };
