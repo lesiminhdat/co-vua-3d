@@ -48,6 +48,7 @@
   try { const s = JSON.parse(store.get('chessmate-rank') || '{}'); if (s.ai) R.ai = Object.assign(fresh(), s.ai); if (s.pvp) R.pvp = Object.assign(fresh(), s.pvp); } catch (e) {}
 
   window.__xmasSkinWasUnlocked = R.ai.peak >= 1400;
+  window.__kingWas_ai = R.ai.peak >= 2000; window.__kingWas_pvp = R.pvp.peak >= 2000;
   window.rankPeak = (kind) => R[kind].peak;
   function userDoc() { const a = window.ACCOUNT; return a && a.user && a.db ? a.db.collection('users').doc(a.user.uid) : null; }
   function save() {
@@ -81,10 +82,12 @@
     r.games++; if (score === 1) r.w++; else if (score === 0) r.l++; else r.d++;
     r.peak = Math.max(r.peak, r.elo);
     const unlockXmas = kind === 'ai' && r.peak >= 1400 && !window.__xmasSkinWasUnlocked;
+    const king = r.peak >= 2000 && !window['__kingWas_' + kind];
+    if (r.peak >= 2000) window['__kingWas_' + kind] = true;
     if (r.peak >= 1400) window.__xmasSkinWasUnlocked = true;
     save();
     const rankAfter = rankInfo(r.elo).label;
-    return { unlockXmas, before, after: r.elo, d: r.elo - before, rankBefore, rankAfter, up: rankAfter !== rankBefore && r.elo > before, down: rankAfter !== rankBefore && r.elo < before };
+    return { king, unlockXmas, before, after: r.elo, d: r.elo - before, rankBefore, rankAfter, up: rankAfter !== rankBefore && r.elo > before, down: rankAfter !== rankBefore && r.elo < before };
   }
   const sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n);
 
@@ -112,6 +115,8 @@
     RG.result = applyResult(RG.kind, RG.oppElo, score);
     RG.result.score = score; RG.result.reason = reasonKey;
     if (RG.result.unlockXmas && window.themesRefresh) themesRefresh();
+    // Lần đầu đạt Vua cờ: lễ trao giải
+    if (RG.result.king && window.playKingCeremony) { const elo = RG.result.after; setTimeout(() => playKingCeremony({ elo }), 1500); }
     renderBanner();
     return RG.result;
   }
@@ -462,6 +467,7 @@
       <section class="set-card">
         <h3 class="set-title"><i class="fa-solid fa-robot"></i> ${t('rank.vsAiTitle')}</h3>
         ${rankBlock(R.ai)}
+        ${R.ai.peak >= 2000 ? `<button onclick="playKingCeremony({ elo: ${R.ai.peak} })" class="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-600 text-neutral-900 font-extrabold shadow flex items-center justify-center gap-2"><i class="fa-solid fa-trophy"></i> ${t('ceremony.replay')}</button>` : ''}
         <p class="text-xs text-neutral-400 mt-3 mb-2">${t('rank.aiHint')}</p>
         <div class="space-y-2">${levels}</div>
         <p class="text-[11px] text-neutral-500 mt-2"><i class="fa-solid fa-circle-info"></i> ${t('rank.rules')}</p>

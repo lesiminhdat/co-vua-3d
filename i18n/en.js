@@ -364,5 +364,12 @@
   "xmas.bonusApplied": "Christmas bonus: win Elo x2",
   "xmas.skinUnlocked": "Christmas piece set unlocked! Go to Settings → Appearance to use it.",
   "xmas.skinLocked": "Reach Master (1400 Elo) in Ranked vs computer to unlock the Christmas piece set.",
-  "theme.p.xmas": "Christmas"
+  "theme.p.xmas": "Christmas",
+  "ceremony.skip": "Skip",
+  "ceremony.title": "CONGRATULATIONS!",
+  "ceremony.reached": "You reached the highest rank",
+  "ceremony.desc": "The gold medal and the champion's trophy are yours!",
+  "ceremony.close": "Awesome!",
+  "ceremony.you": "You",
+  "ceremony.replay": "Replay the Chess King ceremony"
 };
