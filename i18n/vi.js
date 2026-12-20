@@ -360,14 +360,12 @@
   "xmas.desc": "Tri ân người chơi: từ nay tới hết 6/1, thắng đấu Rank được x2 Elo!",
   "xmas.cta": "Đấu Rank nhận x2 Elo",
   "xmas.rankTitle": "Sự kiện Giáng sinh: thắng x2 Elo",
-  "xmas.rankDesc": "Mọi ván Rank thắng được nhân đôi Elo tới hết 6/1. Đạt Kiện tướng (1400) mở bộ quân Giáng sinh, đạt 1500 Elo mở trang phục Noel cho quân cờ!",
+  "xmas.rankDesc": "Mọi ván Rank thắng được nhân đôi Elo tới hết 6/1. Đạt Kiện tướng để mở bộ quân Giáng sinh!",
   "xmas.bonusApplied": "Thưởng Giáng sinh: Elo thắng x2",
   "xmas.skinUnlocked": "Đã mở khóa bộ quân Giáng sinh! Vào Cài đặt → Giao diện để dùng.",
   "xmas.skinLocked": "Đạt rank Kiện tướng (Elo 1400) ở Đấu Rank với máy để mở khóa bộ quân Giáng sinh.",
   "theme.p.xmas": "Giáng sinh",
   "outfit.title": "Trang phục quân cờ",
   "outfit.none": "Không mặc",
-  "outfit.santa": "Đồ Noel",
-  "outfit.locked": "Đạt 1500 Elo ở Đấu Rank với máy để mở khóa trang phục Giáng sinh cho quân cờ (mũ Noel + khăn quàng).",
-  "outfit.unlocked": "Đã mở khóa trang phục Giáng sinh cho quân cờ! Vào Cài đặt → Giao diện → Trang phục quân cờ để mặc."
+  "outfit.santa": "Đồ Noel"
 };

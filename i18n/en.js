@@ -360,14 +360,12 @@
   "xmas.desc": "A thank-you to our players: until Jan 6, ranked wins give x2 Elo!",
   "xmas.cta": "Play ranked for x2 Elo",
   "xmas.rankTitle": "Christmas event: x2 Elo for wins",
-  "xmas.rankDesc": "Every Ranked win gives double Elo until Jan 6. Reach Master (1400) for the Christmas pieces, and 1500 Elo for the Santa outfit!",
+  "xmas.rankDesc": "Every ranked win gives double Elo until Jan 6. Reach Master to unlock the Christmas piece set!",
   "xmas.bonusApplied": "Christmas bonus: win Elo x2",
   "xmas.skinUnlocked": "Christmas piece set unlocked! Go to Settings → Appearance to use it.",
   "xmas.skinLocked": "Reach Master (1400 Elo) in Ranked vs computer to unlock the Christmas piece set.",
   "theme.p.xmas": "Christmas",
   "outfit.title": "Piece outfit",
   "outfit.none": "None",
-  "outfit.santa": "Santa outfit",
-  "outfit.locked": "Reach 1500 Elo in Ranked vs AI to unlock the Christmas outfit for your pieces (Santa hat + scarf).",
-  "outfit.unlocked": "Christmas piece outfit unlocked! Go to Settings → Appearance → Piece outfit to wear it."
+  "outfit.santa": "Santa outfit"
 };

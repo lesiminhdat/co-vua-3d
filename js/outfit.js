@@ -1,18 +1,13 @@
 // TRANG PHỤC GIÁNG SINH cho quân cờ: mũ ông già Noel + khăn quàng len.
-// Mở khóa khi đạt 1500 Elo (đỉnh) ở Rank đấu máy. Mặc được với mọi bộ màu quân.
+// Có sẵn cho mọi người (mặc mặc định), tắt được trong Cài đặt → Giao diện. Mặc được với mọi bộ màu quân.
 (function () {
-  const NEED = 1500;
   const KEY = 'chessmate-outfit';
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
-  function aiPeak() {
-    if (window.rankPeak) return rankPeak('ai');
-    try { return (JSON.parse(store.get('chessmate-rank') || '{}').ai || {}).peak || 0; } catch (e) { return 0; }
-  }
-  const unlocked = () => aiPeak() >= NEED;
-  let outfit = store.get(KEY) || 'none';
+  const unlocked = () => true;
+  let outfit = store.get(KEY) || 'santa';
 
   // ---- Mũ Noel: thân đỏ cong rủ sang một bên, viền lông trắng, quả bông ở chóp ----
   function hat(cx, by, w, h, tilt) {
@@ -104,7 +99,6 @@
     outfit = k; store.set(KEY, k); apply(); render();
   };
   window.outfitRefresh = function () { apply(); render(); };
-  window.__santaOutfitWasUnlocked = unlocked();
 
   // Gói lại các hàm có sẵn để tự cập nhật
   const prevThemes = window.themesRefresh;
