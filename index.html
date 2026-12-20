@@ -478,21 +478,6 @@
         .rank-level { width: 100%; display: flex; align-items: center; gap: 10px; background: #161616; border: 1px solid #262626; border-radius: 12px; padding: 8px 10px; }
         .rank-level:hover { border-color: #f59e0b88; }
         body.focus-mode #rank-banner, body.focus-mode #view-rank { display: none !important; }
-        /* Lễ trao giải Vua cờ */
-        #ceremony { position: fixed; inset: 0; z-index: 100000; background: #05040f; opacity: 0; transition: opacity .45s; overflow: hidden; }
-        #ceremony.show { opacity: 1; }
-        #cm-svg { position: absolute; inset: 0; width: 100%; height: 100%; font-family: inherit; }
-        #cm-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-        .cm-skip { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.5); color: #e5e5e5; font-size: 13px; font-weight: 800; border: 1px solid rgba(255,255,255,.15); }
-        .cm-card { position: absolute; z-index: 2; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); width: min(92vw, 420px); transform: translate(-50%, 40px) scale(.92); opacity: 0; pointer-events: none; transition: all .6s cubic-bezier(.2,1.4,.4,1); text-align: center; padding: 16px 18px 18px; border-radius: 20px; background: linear-gradient(180deg, rgba(30,20,60,.92), rgba(10,8,25,.95)); border: 2px solid #f59e0b; box-shadow: 0 0 40px rgba(251,191,36,.45); }
-        .cm-card.show { transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto; }
-        .cm-crown { font-size: 38px; line-height: 1; margin-top: -42px; filter: drop-shadow(0 4px 10px rgba(251,191,36,.7)); }
-        .cm-title { margin-top: 6px; font-size: 26px; font-weight: 900; letter-spacing: 2px; background: linear-gradient(90deg, #fde68a, #f59e0b, #fde68a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .cm-sub { color: #e9d5ff; font-weight: 700; font-size: 14px; }
-        .cm-rank { margin-top: 4px; font-size: 22px; font-weight: 900; color: #facc15; }
-        .cm-rank span { font-size: 14px; color: #d4d4d4; font-weight: 700; }
-        .cm-desc { margin-top: 4px; color: #a3a3a3; font-size: 13px; font-weight: 600; }
-        .cm-btn { margin-top: 12px; width: 100%; padding: 11px; border-radius: 12px; font-weight: 900; color: #1c1917; background: linear-gradient(90deg, #fde047, #f59e0b); box-shadow: 0 4px 16px rgba(245,158,11,.45); }
         /* Giáng sinh */
         #xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60; }
         .xmas-card { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 16px 16px; background: linear-gradient(135deg, #b91c1c, #7f1d1d 55%, #14532d); border: 1px solid #fca5a555; box-shadow: 0 8px 24px rgba(127,29,29,.35); }
@@ -3245,5 +3230,4 @@
     <script src="js/audio.js"></script>
     <script src="js/rank.js"></script>
     <script src="js/xmas.js"></script>
-    <script src="js/ceremony.js"></script>
 </body></html>

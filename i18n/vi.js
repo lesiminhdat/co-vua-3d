@@ -364,12 +364,5 @@
   "xmas.bonusApplied": "Thưởng Giáng sinh: Elo thắng x2",
   "xmas.skinUnlocked": "Đã mở khóa bộ quân Giáng sinh! Vào Cài đặt → Giao diện để dùng.",
   "xmas.skinLocked": "Đạt rank Kiện tướng (Elo 1400) ở Đấu Rank với máy để mở khóa bộ quân Giáng sinh.",
-  "theme.p.xmas": "Giáng sinh",
-  "ceremony.skip": "Bỏ qua",
-  "ceremony.title": "CHÚC MỪNG!",
-  "ceremony.reached": "Bạn đã đạt rank cao nhất",
-  "ceremony.desc": "Huy chương vàng và cúp vô địch là của bạn!",
-  "ceremony.close": "Tuyệt vời!",
-  "ceremony.you": "Bạn",
-  "ceremony.replay": "Xem lại lễ trao giải Vua cờ"
+  "theme.p.xmas": "Giáng sinh"
 };

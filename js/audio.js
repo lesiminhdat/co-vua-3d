@@ -221,7 +221,7 @@
   function wanted() {
     if (!window.SETTINGS || !SETTINGS.music || !unlocked || document.hidden) return false;
     const v = window.currentView ? currentView() : 'home';
-    return v !== 'game' && !document.body.classList.contains('focus-mode') && !document.body.classList.contains('ceremony-on');
+    return v !== 'game' && !document.body.classList.contains('focus-mode');
   }
   window.MUSIC = { update() { wanted() ? startMusic() : stopMusic(); } };
   // Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên
